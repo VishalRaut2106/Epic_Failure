@@ -1,0 +1,12 @@
+{
+    "name": "@talkmateai/server",
+    "version": "1.0.0",
+    "private": true,
+    "scripts": {
+      "dev": "python -m uv run uvicorn main:app --host 0.0.0.0 --port 8000",
+      "dev:reload": "python -m uv run uvicorn main:app --reload",
+      "start": "python -m uv run uvicorn main:app",
+      "format": "python -m uv run black .",
+      "format:check": "python -m uv run black --check ."
+    }
+  }

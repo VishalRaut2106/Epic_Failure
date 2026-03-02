@@ -1,0 +1,221 @@
+Uninstalled 1 package in 12ms
+Installed 1 package in 23ms
+main.py:9:5: F401 [*] `transformers.GenerationConfig` imported but unused
+   |
+ 7 |     AutoModelForImageTextToText,
+ 8 |     TextIteratorStreamer,
+ 9 |     GenerationConfig,
+   |     ^^^^^^^^^^^^^^^^ F401
+10 | )
+11 | import numpy as np
+   |
+   = help: Remove unused import: `transformers.GenerationConfig`
+
+main.py:22:20: F401 [*] `typing.Optional` imported but unused
+   |
+20 | from threading import Thread
+21 | import re
+22 | from typing import Optional, Dict, Any
+   |                    ^^^^^^^^ F401
+23 | import uvicorn
+24 | import multiprocessing
+   |
+   = help: Remove unused import
+
+main.py:22:36: F401 [*] `typing.Any` imported but unused
+   |
+20 | from threading import Thread
+21 | import re
+22 | from typing import Optional, Dict, Any
+   |                                    ^^^ F401
+23 | import uvicorn
+24 | import multiprocessing
+   |
+   = help: Remove unused import
+
+main.py:24:8: F401 [*] `multiprocessing` imported but unused
+   |
+22 | from typing import Optional, Dict, Any
+23 | import uvicorn
+24 | import multiprocessing
+   |        ^^^^^^^^^^^^^^^ F401
+25 | import gc
+   |
+   = help: Remove unused import: `multiprocessing`
+
+main.py:34:1: E402 Module level import not at top of file
+   |
+33 | # FastAPI imports
+34 | from fastapi import FastAPI, WebSocket, WebSocketDisconnect, HTTPException
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ E402
+35 | from fastapi.middleware.cors import CORSMiddleware
+36 | from fastapi.responses import HTMLResponse
+   |
+
+main.py:34:62: F401 [*] `fastapi.HTTPException` imported but unused
+   |
+33 | # FastAPI imports
+34 | from fastapi import FastAPI, WebSocket, WebSocketDisconnect, HTTPException
+   |                                                              ^^^^^^^^^^^^^ F401
+35 | from fastapi.middleware.cors import CORSMiddleware
+36 | from fastapi.responses import HTMLResponse
+   |
+   = help: Remove unused import: `fastapi.HTTPException`
+
+main.py:35:1: E402 Module level import not at top of file
+   |
+33 | # FastAPI imports
+34 | from fastapi import FastAPI, WebSocket, WebSocketDisconnect, HTTPException
+35 | from fastapi.middleware.cors import CORSMiddleware
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ E402
+36 | from fastapi.responses import HTMLResponse
+37 | from contextlib import asynccontextmanager
+   |
+
+main.py:36:1: E402 Module level import not at top of file
+   |
+34 | from fastapi import FastAPI, WebSocket, WebSocketDisconnect, HTTPException
+35 | from fastapi.middleware.cors import CORSMiddleware
+36 | from fastapi.responses import HTMLResponse
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ E402
+37 | from contextlib import asynccontextmanager
+   |
+
+main.py:36:31: F401 [*] `fastapi.responses.HTMLResponse` imported but unused
+   |
+34 | from fastapi import FastAPI, WebSocket, WebSocketDisconnect, HTTPException
+35 | from fastapi.middleware.cors import CORSMiddleware
+36 | from fastapi.responses import HTMLResponse
+   |                               ^^^^^^^^^^^^ F401
+37 | from contextlib import asynccontextmanager
+   |
+   = help: Remove unused import: `fastapi.responses.HTMLResponse`
+
+main.py:37:1: E402 Module level import not at top of file
+   |
+35 | from fastapi.middleware.cors import CORSMiddleware
+36 | from fastapi.responses import HTMLResponse
+37 | from contextlib import asynccontextmanager
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ E402
+38 |
+39 | # Import Kokoro TTS library
+   |
+
+main.py:40:1: E402 Module level import not at top of file
+   |
+39 | # Import Kokoro TTS library
+40 | from kokoro import KPipeline
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ E402
+41 |
+42 | # Configure logging
+   |
+
+main.py:464:17: F841 Local variable `gs` is assigned to but never used
+    |
+462 |             for i, result in enumerate(generator):
+463 |                 # Extract the components as shown in your screenshot
+464 |                 gs = result.graphemes  # str - the text graphemes
+    |                 ^^ F841
+465 |                 ps = result.phonemes  # str - the phonemes
+466 |                 audio = result.audio.cpu().numpy()  # numpy array
+    |
+    = help: Remove assignment to unused variable `gs`
+
+main.py:465:17: F841 Local variable `ps` is assigned to but never used
+    |
+463 |                 # Extract the components as shown in your screenshot
+464 |                 gs = result.graphemes  # str - the text graphemes
+465 |                 ps = result.phonemes  # str - the phonemes
+    |                 ^^ F841
+466 |                 audio = result.audio.cpu().numpy()  # numpy array
+467 |                 tokens = result.tokens  # List[en.MToken] - THE TIMING GOLD!
+    |
+    = help: Remove assignment to unused variable `ps`
+
+main.py:548:17: F841 Local variable `gs` is assigned to but never used
+    |
+546 |             for i, result in enumerate(generator):
+547 |                 # Extract the components with NATIVE timing
+548 |                 gs = result.graphemes  # str
+    |                 ^^ F841
+549 |                 ps = result.phonemes  # str
+550 |                 audio = result.audio.cpu().numpy()  # numpy array
+    |
+    = help: Remove assignment to unused variable `gs`
+
+main.py:549:17: F841 Local variable `ps` is assigned to but never used
+    |
+547 |                 # Extract the components with NATIVE timing
+548 |                 gs = result.graphemes  # str
+549 |                 ps = result.phonemes  # str
+    |                 ^^ F841
+550 |                 audio = result.audio.cpu().numpy()  # numpy array
+551 |                 tokens = result.tokens  # List[en.MToken] - THE TIMING GOLD!
+    |
+    = help: Remove assignment to unused variable `ps`
+
+main.py:729:9: F841 Local variable `whisper_processor` is assigned to but never used
+    |
+727 |     try:
+728 |         # Initialize processors to load models
+729 |         whisper_processor = WhisperProcessor.get_instance()
+    |         ^^^^^^^^^^^^^^^^^ F841
+730 |         smolvlm_processor = SmolVLMProcessor.get_instance()
+731 |         tts_processor = KokoroTTSProcessor.get_instance()
+    |
+    = help: Remove assignment to unused variable `whisper_processor`
+
+main.py:730:9: F841 Local variable `smolvlm_processor` is assigned to but never used
+    |
+728 |         # Initialize processors to load models
+729 |         whisper_processor = WhisperProcessor.get_instance()
+730 |         smolvlm_processor = SmolVLMProcessor.get_instance()
+    |         ^^^^^^^^^^^^^^^^^ F841
+731 |         tts_processor = KokoroTTSProcessor.get_instance()
+732 |         logger.info("All models initialized successfully")
+    |
+    = help: Remove assignment to unused variable `smolvlm_processor`
+
+main.py:731:9: F841 Local variable `tts_processor` is assigned to but never used
+    |
+729 |         whisper_processor = WhisperProcessor.get_instance()
+730 |         smolvlm_processor = SmolVLMProcessor.get_instance()
+731 |         tts_processor = KokoroTTSProcessor.get_instance()
+    |         ^^^^^^^^^^^^^ F841
+732 |         logger.info("All models initialized successfully")
+733 |     except Exception as e:
+    |
+    = help: Remove assignment to unused variable `tts_processor`
+
+main.py:1108:49: F821 Undefined name `traceback`
+     |
+1106 |                 logger.info("Text processing cancelled")
+1107 |                 raise
+1108 |                 logger.error(f"Full traceback: {traceback.format_exc()}")
+     |                                                 ^^^^^^^^^ F821
+1109 |
+1110 |         async def receive_and_process():
+     |
+
+main.py:1290:17: F841 Local variable `result` is assigned to but never used
+     |
+1288 |         for task in done:
+1289 |             try:
+1290 |                 result = task.result()
+     |                 ^^^^^^ F841
+1291 |             except Exception as e:
+1292 |                 logger.error(f"Task finished with error: {e}")
+     |
+     = help: Remove assignment to unused variable `result`
+
+refactor.py:1:8: F401 [*] `sys` imported but unused
+  |
+1 | import sys
+  |        ^^^ F401
+2 |
+3 | input_file = 'c:/Users/piyus/Downloads/apps/server/main.py'
+  |
+  = help: Remove unused import: `sys`
+
+Found 21 errors.
+[*] 7 fixable with the `--fix` option (8 hidden fixes can be enabled with the `--unsafe-fixes` option).

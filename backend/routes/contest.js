@@ -1,8 +1,61 @@
 import express from "express"
 import Contest from "../models/Contest.js"
+import Problem from "../models/Problem.js"
 import { authenticateToken, requireAdmin } from "../middleware/auth.js"
 import User from "../models/User.js"
 const router = express.Router()
+
+// Generate shuffled problems for contest creation
+router.post("/generate-problems", authenticateToken, requireAdmin, async (req, res) => {
+  try {
+    const { count = 5, difficulty, score = 100 } = req.body
+    console.log(`🎲 Generate contest problems request: count=${count}, difficulty=${difficulty || 'all'}`)
+
+    // Build query - fetch published problems
+    const query = { isPublished: true }
+    if (difficulty && difficulty !== 'all') {
+      query.difficulty = difficulty
+    }
+
+    // Fetch all matching problems
+    const allProblems = await Problem.find(query).select('_id title difficulty tags')
+
+    if (allProblems.length === 0) {
+      return res.status(404).json({ message: "No published problems found matching the criteria" })
+    }
+
+    // Shuffle using Fisher-Yates algorithm (same pattern used in rapidfire)
+    const shuffled = [...allProblems]
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]
+    }
+
+    // Pick the requested number of problems
+    const selectedCount = Math.min(count, shuffled.length)
+    const selectedProblems = shuffled.slice(0, selectedCount)
+
+    // Format for contest problem selection
+    const contestProblems = selectedProblems.map((problem, index) => ({
+      problemId: problem._id,
+      title: problem.title,
+      difficulty: problem.difficulty,
+      tags: problem.tags || [],
+      score: score,
+      order: index + 1
+    }))
+
+    console.log(`✅ Generated ${contestProblems.length} shuffled problems for contest`)
+    res.json({
+      problems: contestProblems,
+      totalAvailable: allProblems.length,
+      selected: contestProblems.length
+    })
+  } catch (error) {
+    console.error("❌ Generate problems error:", error)
+    res.status(500).json({ message: "Server error", error: error.message })
+  }
+})
 
 // Function to determine contest status based on current time
 const getContestStatus = (startTime, endTime) => {

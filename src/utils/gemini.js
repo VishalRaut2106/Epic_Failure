@@ -1,28 +1,52 @@
 import axios from 'axios';
+import { API_URL } from '../config/api';
 
-const GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
-const GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent';
+const OLLAMA_API_URL = 'http://localhost:11434/api/chat';
 
 export const askGemini = async (message) => {
   try {
     const response = await axios.post(
-      `${GEMINI_API_URL}?key=${GEMINI_API_KEY}`,
+      OLLAMA_API_URL,
       {
-        contents: [
-          {
-            role: 'user',
-            parts: [{ text: message }],
-          },
-        ],
+        model: "llama3.2:1b", // Using your active local configuration
+        messages: [{ role: 'user', content: message }],
+        stream: false
       }
     );
 
     return (
-      response.data?.candidates?.[0]?.content?.parts?.[0]?.text ||
-      '🤖 No response from Gemini.'
+      response.data?.message?.content ||
+      '🤖 No response from local Ollama.'
     );
   } catch (error) {
-    console.error('Gemini API Error:', error);
-    return '❌ Failed to get a response from Gemini.';
+    console.error('Ollama API Error:', error);
+    return '❌ Failed to get a response from local Ollama. Is localhost:11434 running?';
+  }
+};
+
+export const evaluateCodeService = async (code, reasoning, problemData = null) => {
+  try {
+    const response = await axios.post(`${API_URL}/gemini/evaluate-code`, {
+      code,
+      reasoning,
+      problemData
+    });
+    return response.data;
+  } catch (error) {
+    console.error('Code Evaluation API Error:', error);
+    return null;
+  }
+};
+
+export const evaluatePeerReviewService = async (feedback, context = null) => {
+  try {
+    const response = await axios.post(`${API_URL}/gemini/evaluate-review`, {
+      feedback,
+      context
+    });
+    return response.data;
+  } catch (error) {
+    console.error('Peer Review Evaluation API Error:', error);
+    return null;
   }
 };

@@ -1,4 +1,4 @@
-import React from 'react';
+
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { ThemeProvider, useTheme } from './contexts/ThemeContext';
@@ -32,6 +32,8 @@ import RapidFireLeaderboard from './pages/RapidFireLeaderboard';
 import SubjectDocuments from './pages/SubjectDocuments';
 import AddDocument from './pages/AddDocument';
 import ViewDocument from './pages/ViewDocument';
+import TalkMate from './pages/TalkMate';
+import LearnAI from './pages/LearnAI';
 import { Toaster } from 'react-hot-toast';
 import { useEffect, useState } from "react";
 import { Trophy } from "lucide-react";
@@ -47,7 +49,7 @@ const tips = [
 
 const AppRoutes = () => {
   const { loading } = useAuth();
-  const { isDark } = useTheme();
+  useTheme();
   const [tipIndex, setTipIndex] = useState(0);
   useEffect(() => {
     const interval = setInterval(() => {
@@ -115,6 +117,8 @@ const AppRoutes = () => {
             <Route path='/announcements' element={<Announcements />} />
             <Route path='/announcements/:id' element={<AnnounceDetail />} />
             <Route path="/oauth" element={<OAuthHandler />} />
+            <Route path="/talkmate" element={<ProtectedRoute><TalkMate /></ProtectedRoute>} />
+            <Route path="/learn-ai" element={<ProtectedRoute><LearnAI /></ProtectedRoute>} />
           </Routes>
         </div>
       </div>

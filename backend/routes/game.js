@@ -262,7 +262,7 @@ router.post("/room", authenticateToken, async (req, res) => {
       return res.status(401).json({ error: "Unauthorized" })
     }
 
-    const { difficulty = "Medium" } = req.body
+    const { difficulty = "Medium", maxPlayers = 2 } = req.body
 
     // Check if user is already in any waiting/ongoing game
     const existingUserGame = await Game.findOne({
@@ -294,6 +294,8 @@ router.post("/room", authenticateToken, async (req, res) => {
     const game = new Game({
       roomId: uuidv4().substring(0, 8).toUpperCase(),
       gameMode: "room",
+      owner: req.user._id,
+      maxPlayers,
       problem: randomProblem._id,
       timeLimit,
       players: [{
@@ -355,7 +357,7 @@ router.post("/room/:roomId/join", authenticateToken, async (req, res) => {
     if (!game) {
       return res.status(404).json({ message: "Room not found" })
     }
-    if (game.players.length >= 2) {
+    if (game.players.length >= (game.maxPlayers || 2)) {
       return res.status(400).json({ message: "Room is full" })
     }
     if (game.status !== "waiting") {
@@ -375,12 +377,13 @@ router.post("/room/:roomId/join", authenticateToken, async (req, res) => {
       totalTestCases: 0,
     })
 
-    // ✅ CRITICAL FIX: Start the game when 2 players join
-    if (game.players.length === 2) {
-      console.log("🚀 Two players joined room, starting game...")
+    // For random games, start when 2 players join. 
+    // For rooms, DO NOT auto-start. The owner will emit 'start-room-game' via socket.
+    if (game.gameMode === "random" && game.players.length === 2) {
+      console.log("🚀 Two players joined random match, starting game...")
       game.status = "ongoing"
       game.startTime = new Date()
-      console.log("⏰ Room game start time set to:", game.startTime)
+      console.log("⏰ Random game start time set to:", game.startTime)
     }
 
     console.log("💾 Saving joined game...")

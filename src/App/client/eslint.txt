@@ -1,0 +1,95 @@
+
+> @talkmateai/client@1.0.0 lint
+> next lint
+
+`next lint` is deprecated and will be removed in Next.js 16.
+For new projects, use create-next-app to choose your preferred linter.
+For existing projects, migrate to the ESLint CLI:
+npx @next/codemod@canary next-lint-to-eslint-cli .
+
+ ⚠ Warning: Next.js inferred your workspace root, but it may not be correct.
+ We detected multiple lockfiles and selected the directory of C:\Users\piyus\package-lock.json as the root directory.
+ To silence this warning, set `outputFileTracingRoot` in your Next.js config, or consider removing one of the lockfiles if it's not needed.
+   See https://nextjs.org/docs/app/api-reference/config/next-config-js/output#caveats for more information.
+ Detected additional lockfiles: 
+   * C:\Users\piyus\Downloads\apps\client\package-lock.json
+
+
+./src/components/CameraStream.tsx
+4:29  Error: 'Move' is defined but never used.  @typescript-eslint/no-unused-vars
+86:6  Warning: React Hook useCallback has a missing dependency: 'selectedDeviceId'. Either include it or remove the dependency array.  react-hooks/exhaustive-deps
+152:21  Error: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+249:6  Warning: React Hook useEffect has a missing dependency: 'getDevices'. Either include it or remove the dependency array.  react-hooks/exhaustive-deps
+
+./src/components/ChatSidebar.tsx
+110:40  Error: 'idx' is defined but never used.  @typescript-eslint/no-unused-vars
+
+./src/components/Subtitles.tsx
+32:16  Error: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+44:16  Error: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+56:16  Error: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+64:16  Error: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+71:25  Error: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+72:25  Error: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+73:25  Error: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+74:25  Error: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+./src/components/TalkingHead.tsx
+14:3  Error: 'cameraStream' is defined but never used.  @typescript-eslint/no-unused-vars
+17:26  Error: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+19:32  Error: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+23:10  Error: 'status' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+31:10  Error: 'isSettingsOpen' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+31:26  Error: 'setIsSettingsOpen' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+32:10  Error: 'isSpeaking' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+34:9  Error: 'avatarOptions' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+39:9  Error: 'moodOptions' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+49:5  Error: 'isConnected' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+50:5  Error: 'isConnecting' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+52:5  Error: 'disconnect' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+164:20  Error: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+289:20  Error: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+312:40  Error: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+335:23  Error: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+352:6  Warning: React Hook useEffect has missing dependencies: 'loadAvatar', 'selectedAvatar', and 'selectedMood'. Either include them or remove the dependency array.  react-hooks/exhaustive-deps
+367:21  Error: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+372:9  Error: 'handleAvatarChange' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+379:9  Error: 'handleMoodChange' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+
+./src/components/VoiceActivityDetector.tsx
+7:3  Error: 'Settings' is defined but never used.  @typescript-eslint/no-unused-vars
+8:3  Error: 'ChevronDown' is defined but never used.  @typescript-eslint/no-unused-vars
+9:3  Error: 'ChevronUp' is defined but never used.  @typescript-eslint/no-unused-vars
+15:3  Error: 'Card' is defined but never used.  @typescript-eslint/no-unused-vars
+16:3  Error: 'CardContent' is defined but never used.  @typescript-eslint/no-unused-vars
+17:3  Error: 'CardDescription' is defined but never used.  @typescript-eslint/no-unused-vars
+18:3  Error: 'CardHeader' is defined but never used.  @typescript-eslint/no-unused-vars
+19:3  Error: 'CardTitle' is defined but never used.  @typescript-eslint/no-unused-vars
+22:3  Error: 'Collapsible' is defined but never used.  @typescript-eslint/no-unused-vars
+23:3  Error: 'CollapsibleContent' is defined but never used.  @typescript-eslint/no-unused-vars
+24:3  Error: 'CollapsibleTrigger' is defined but never used.  @typescript-eslint/no-unused-vars
+26:10  Error: 'Label' is defined but never used.  @typescript-eslint/no-unused-vars
+27:10  Error: 'Input' is defined but never used.  @typescript-eslint/no-unused-vars
+44:7  Error: 'VoiceBlob' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+49:17  Error: 'isActive' is defined but never used.  @typescript-eslint/no-unused-vars
+252:7  Error: 'TransmissionHistory' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+294:10  Error: 'currentEnergy' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+295:10  Error: 'isSpeechActive' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+296:10  Error: 'isSettingsOpen' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+296:26  Error: 'setIsSettingsOpen' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+297:10  Error: 'transmissionMode' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+300:10  Error: 'transmissionHistory' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+309:18  Error: 'setConfig' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+334:5  Error: 'sendImage' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+
+./src/contexts/WebSocketContext.tsx
+46:20  Error: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+89:20  Error: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+137:28  Error: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+138:26  Error: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+144:28  Error: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+145:26  Error: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+183:18  Error: 'e' is defined but never used.  @typescript-eslint/no-unused-vars
+297:22  Error: Unexpected any. Specify a different type.  @typescript-eslint/no-explicit-any
+
+info  - Need to disable some ESLint rules? Learn more here: https://nextjs.org/docs/app/api-reference/config/eslint#disabling-rules

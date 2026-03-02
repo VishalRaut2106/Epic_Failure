@@ -1,0 +1,40 @@
+Uninstalled 1 package in 13ms
+Installed 1 package in 25ms
+main.py:32:1: E402 Module level import not at top of file
+   |
+31 | # FastAPI imports
+32 | from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ E402
+33 | from fastapi.middleware.cors import CORSMiddleware
+34 | from contextlib import asynccontextmanager
+   |
+
+main.py:33:1: E402 Module level import not at top of file
+   |
+31 | # FastAPI imports
+32 | from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+33 | from fastapi.middleware.cors import CORSMiddleware
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ E402
+34 | from contextlib import asynccontextmanager
+   |
+
+main.py:34:1: E402 Module level import not at top of file
+   |
+32 | from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+33 | from fastapi.middleware.cors import CORSMiddleware
+34 | from contextlib import asynccontextmanager
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ E402
+35 |
+36 | # Import Kokoro TTS library
+   |
+
+main.py:37:1: E402 Module level import not at top of file
+   |
+36 | # Import Kokoro TTS library
+37 | from kokoro import KPipeline
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ E402
+38 |
+39 | # Configure logging
+   |
+
+Found 4 errors.

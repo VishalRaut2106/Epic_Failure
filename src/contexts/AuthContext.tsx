@@ -3,7 +3,7 @@ import axios from 'axios';
 import { API_URL } from '../config/api';
 import { showError } from '../utils/toast';
 
-interface User {
+export interface User {
   id: string;
   _id?: string; // Add optional _id for MongoDB compatibility
   username: string;
@@ -15,7 +15,7 @@ interface User {
     avatar?: string;
     firstName?: string;
     lastName?: string;
-  }; 
+  };
 
   ratings?: {
     gameRating: number;
@@ -28,6 +28,7 @@ interface User {
       hard: number;
     };
     totalSubmissions?: number;
+    correctSubmissions?: number;
     accuracy?: number;
     currentStreak?: number;
     maxStreak?: number;
@@ -69,32 +70,32 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     const savedToken = localStorage.getItem('token');
     // console.log(' Checking saved token:', savedToken ? `Present (${savedToken.length} chars)` : 'Not found');
-    
+
     if (savedToken && savedToken.trim()) {
       setToken(savedToken);
       // console.log(' Setting token in state:', savedToken.substring(0, 20) + '...');
-      
+
       axios.get(`${API_URL}/auth/me`, {
         headers: { Authorization: `Bearer ${savedToken}` }
       })
-      .then(res => {
-        const user = res.data;
-        const normalizedUser = {
-          ...user,
-          id: user.id || user._id,
-          _id: user._id || user.id
-        };
-        setUser(normalizedUser);
-        // console.log(' Auto-login successful with normalized user:', normalizedUser);
-      })
-      .catch((error) => {
-        // console.error(' Auto-login failed:', error.response?.data || error.message);
-        showError('Authentication failed: ' + (error.response?.data?.message || error.message));
-        setUser(null);
-        setToken(null);
-        localStorage.removeItem('token');
-      })
-      .finally(() => setLoading(false));
+        .then(res => {
+          const user = res.data;
+          const normalizedUser = {
+            ...user,
+            id: user.id || user._id,
+            _id: user._id || user.id
+          };
+          setUser(normalizedUser);
+          // console.log(' Auto-login successful with normalized user:', normalizedUser);
+        })
+        .catch((error) => {
+          // console.error(' Auto-login failed:', error.response?.data || error.message);
+          showError('Authentication failed: ' + (error.response?.data?.message || error.message));
+          setUser(null);
+          setToken(null);
+          localStorage.removeItem('token');
+        })
+        .finally(() => setLoading(false));
     } else {
       setLoading(false);
     }
@@ -108,8 +109,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
     const user = res.data;
     //  CRITICAL FIX: Normalize user object to have both id and _id consistently
-    return { 
-      ...user, 
+    return {
+      ...user,
       id: user.id || user._id,
       _id: user._id || user.id
     };
@@ -140,11 +141,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       // console.log(' Login successful, user data:', user);
       // console.log(' Token received, length:', receivedToken?.length);
       // console.log(' Token preview:', receivedToken?.substring(0, 20) + '...');
-      
+
       if (receivedToken && receivedToken.trim()) {
         localStorage.setItem('token', receivedToken);
         setToken(receivedToken);
-        
+
         // Fetch complete user profile after login to ensure we have all data
         try {
           const profileResponse = await axios.get(`${API_URL}/auth/me`, {
@@ -190,7 +191,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       });
 
       const { token: receivedToken, user } = response.data;
-      
+
       if (receivedToken && receivedToken.trim()) {
         localStorage.setItem('token', receivedToken);
         setToken(receivedToken);
@@ -239,16 +240,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   return (
-    <AuthContext.Provider value={{ 
-      user, 
-      token, 
-      isAuthenticated: !!token, 
-      login, 
-      register, 
-      logout, 
-      refreshUser, 
-      updateCoins, 
-      setUser, 
+    <AuthContext.Provider value={{
+      user,
+      token,
+      isAuthenticated: !!token,
+      login,
+      register,
+      logout,
+      refreshUser,
+      updateCoins,
+      setUser,
       loading,
       setRedirectUrl,
       getAndClearRedirectUrl

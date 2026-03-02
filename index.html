@@ -6,9 +6,32 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/png" href="https://tse3.mm.bing.net/th/id/OIP.1tecZz8ycQUqoyGO91habgHaE8?pid=Api&P=0&h=180" />
     <title>Innovision</title>
+    <!-- Import map for TalkingHead ES modules -->
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+          "talkinghead": "https://cdn.jsdelivr.net/gh/met4citizen/TalkingHead@1.4/modules/talkinghead.mjs"
+        }
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <!-- Load TalkingHead library globally -->
+    <script type="module">
+      import('https://cdn.jsdelivr.net/gh/met4citizen/TalkingHead@1.4/modules/talkinghead.mjs')
+        .then(module => {
+          window.TalkingHead = module.TalkingHead;
+          console.log('TalkingHead loaded globally');
+          window.dispatchEvent(new Event('talkinghead-loaded'));
+        })
+        .catch(err => {
+          console.error('Failed to load TalkingHead:', err);
+          window.dispatchEvent(new Event('talkinghead-error'));
+        });
+    </script>
   </body>
 </html>

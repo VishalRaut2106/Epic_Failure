@@ -4,7 +4,7 @@ import Problem from '../models/Problem.js';
 import User from '../models/User.js';
 import POTDService from '../services/POTDService.js';
 import { authenticateToken, requireAdmin } from '../middleware/auth.js';
-import { makeJudge0Request, getApiKeyStats } from '../services/judge0Service.js';
+import { executeCodeLocallyEngine } from '../services/localExecutionService.js';
 
 const router = express.Router();
 
@@ -377,8 +377,8 @@ router.post('/:id/run', authenticateToken, async (req, res) => {
     const publicTestCases = problem.testCases.filter(tc => tc.isPublic);
     console.log('📊 Public test cases:', publicTestCases.length);
 
-    // Use Judge0 API for code execution with public test cases only
-    const judge0Response = await executeCodeWithJudge0(code, language, publicTestCases, true);
+    // Execute running code locally via the new native engine
+    const judge0Response = await executeCodeLocallyEngine(code, language, publicTestCases, true);
 
     if (!judge0Response.success) {
       console.log('❌ Judge0 execution failed:', judge0Response.error);
@@ -429,8 +429,8 @@ router.post('/:id/submit', authenticateToken, async (req, res) => {
     console.log('🧪 Submitting code with all test cases');
     console.log('📊 Total test cases:', problem.testCases.length);
 
-    // Use Judge0 API for code execution with all test cases
-    const judge0Response = await executeCodeWithJudge0(code, language, problem.testCases, false);
+    // Execute submission code locally via the new native engine
+    const judge0Response = await executeCodeLocallyEngine(code, language, problem.testCases, false);
 
     if (!judge0Response.success) {
       console.log('❌ Judge0 execution failed:', judge0Response.error);

@@ -7,7 +7,7 @@ import { useAuth } from "../contexts/AuthContext" // Assuming useAuth provides u
 // import { useTheme } from "../contexts/ThemeContext"; // Assuming you create a ThemeContext
 import axios from "axios"
 import { Trophy, Users, BookOpen, Award, Code, CheckCircle, ArrowLeft, Timer, Play, Copy } from "lucide-react"
-import { API_URL, SOCKET_URL } from "../config/api";
+import { API_URL } from "../config/api";
 import { showError, showSuccess } from '../utils/toast';
 
 interface Contest {
@@ -61,8 +61,8 @@ interface ProblemEditorial {
 }
 
 // Custom Components (Updated for dark mode)
-const Card: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = "" }) => (
-  <div className={`bg-white rounded-xl shadow-lg border border-gray-100 dark:bg-black dark:border-gray-700 ${className}`}>{children}</div>
+const Card: React.FC<{ children: React.ReactNode; className?: string; onClick?: () => void }> = ({ children, className = "", onClick }) => (
+  <div onClick={onClick} className={`bg-white rounded-xl shadow-lg border border-gray-100 dark:bg-black dark:border-gray-700 ${className}`}>{children}</div>
 )
 
 const CardHeader: React.FC<{ children: React.ReactNode }> = ({ children }) => <div className="p-6">{children}</div>
@@ -81,7 +81,7 @@ const CardDescription: React.FC<{ children: React.ReactNode; className?: string 
 
 const Button: React.FC<{
   children: React.ReactNode
-  onClick?: () => void
+  onClick?: (e: React.MouseEvent) => void
   disabled?: boolean
   className?: string
   variant?: "default" | "outline" | "success" | "secondary"
@@ -132,7 +132,7 @@ const ContestProblems: React.FC = () => {
   const [timeRemaining, setTimeRemaining] = useState("")
   const [editorials, setEditorials] = useState<ProblemEditorial[]>([])
   const [loadingEditorials, setLoadingEditorials] = useState(false)
-  const [contestDataOnly, setContestDataOnly] = useState<Contest | null>(null) // Separate state for contest data to avoid unnecessary re-renders
+
 
   useEffect(() => {
     if (contestId) {
@@ -142,7 +142,7 @@ const ContestProblems: React.FC = () => {
 
   // Separate useEffect for timer to prevent re-rendering other parts
   useEffect(() => {
-    let timer: NodeJS.Timeout
+    let timer: ReturnType<typeof setInterval>
     if (contest) {
       timer = setInterval(() => {
         setTimeRemaining(prevTime => {
@@ -151,7 +151,7 @@ const ContestProblems: React.FC = () => {
             const end = new Date(contest.endTime)
             const diff = end.getTime() - now.getTime()
             if (diff <= 0) return "Contest Ended"
-            
+
             const hours = Math.floor(diff / (1000 * 60 * 60))
             const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))
             const seconds = Math.floor((diff % (1000 * 60)) / 1000)
@@ -211,15 +211,7 @@ const ContestProblems: React.FC = () => {
     navigate(`/contest/${contestId}/problem/${problemId}`)
   }
 
-  const formatDateTime = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    })
-  }
+
 
   const formatDuration = (minutes: number) => {
     const hours = Math.floor(minutes / 60)
@@ -250,10 +242,9 @@ const ContestProblems: React.FC = () => {
     })
 
     const participant = contest.participants.find((p) => {
-      const participantUserId = p.user._id || p.user.id || p.user
+      const participantUserId = (p.user as any)._id || (p.user as any).id || (p.user as any)
       const currentUserId = user.id || user._id
-      console.log(' Comparing user IDs:', { participantUserId, currentUserId })
-      return participantUserId.toString() === currentUserId.toString()
+      return participantUserId && currentUserId && participantUserId.toString() === currentUserId.toString()
     })
 
     if (!participant) {
@@ -267,8 +258,8 @@ const ContestProblems: React.FC = () => {
     })
 
     const hasSolvedSubmission = participant.submissions.some((sub) => {
-      const submissionProblemId = sub.problem._id || sub.problem
-      const isSameProblem = submissionProblemId.toString() === problemId.toString()
+      const submissionProblemId = (sub.problem as any)._id || (sub.problem as any)
+      const isSameProblem = submissionProblemId && submissionProblemId.toString() === problemId.toString()
       const hasScore = sub.score > 0
 
       console.log(' Checking submission:', {
@@ -475,14 +466,13 @@ const ContestProblems: React.FC = () => {
         {Array.from({ length: 40 }).map((_, i) => (
           <div
             key={`neon-particle-${i}`}
-            className={`neon-glow absolute ${
-              i % 6 === 0 ? 'w-2 h-2 bg-green-400 rounded-full' :
+            className={`neon-glow absolute ${i % 6 === 0 ? 'w-2 h-2 bg-green-400 rounded-full' :
               i % 6 === 1 ? 'w-1.5 h-1.5 bg-blue-400 rounded-full' :
-              i % 6 === 2 ? 'w-2 h-2 bg-purple-400 rounded-full' :
-              i % 6 === 3 ? 'w-1 h-1 bg-cyan-400 rounded-full' :
-              i % 6 === 4 ? 'w-1.5 h-1.5 bg-pink-400 rounded-full' :
-              'w-2 h-2 bg-red-400 rounded-full'
-            }`}
+                i % 6 === 2 ? 'w-2 h-2 bg-purple-400 rounded-full' :
+                  i % 6 === 3 ? 'w-1 h-1 bg-cyan-400 rounded-full' :
+                    i % 6 === 4 ? 'w-1.5 h-1.5 bg-pink-400 rounded-full' :
+                      'w-2 h-2 bg-red-400 rounded-full'
+              }`}
             style={{
               left: `${Math.random() * 100}%`,
               top: `${Math.random() * 100}%`,
@@ -494,12 +484,11 @@ const ContestProblems: React.FC = () => {
         {Array.from({ length: 15 }).map((_, i) => (
           <div
             key={`digital-rain-${i}`}
-            className={`digital-rain absolute w-1 h-8 ${
-              i % 4 === 0 ? 'bg-black border border-white/10' :
+            className={`digital-rain absolute w-1 h-8 ${i % 4 === 0 ? 'bg-black border border-white/10' :
               i % 4 === 1 ? 'bg-black border border-white/10' :
-              i % 4 === 2 ? 'bg-black border border-white/10' :
-              'bg-black border border-white/10'
-            }`}
+                i % 4 === 2 ? 'bg-black border border-white/10' :
+                  'bg-black border border-white/10'
+              }`}
             style={{
               left: `${Math.random() * 100}%`,
               animationDelay: `${Math.random() * 8}s`,
@@ -519,12 +508,11 @@ const ContestProblems: React.FC = () => {
         {Array.from({ length: 12 }).map((_, i) => (
           <div
             key={`gaming-pulse-${i}`}
-            className={`gaming-pulse absolute ${
-              i % 4 === 0 ? 'w-4 h-4 bg-black border border-white/10' :
+            className={`gaming-pulse absolute ${i % 4 === 0 ? 'w-4 h-4 bg-black border border-white/10' :
               i % 4 === 1 ? 'w-3 h-3 bg-black border border-white/10' :
-              i % 4 === 2 ? 'w-3.5 h-3.5 bg-black border border-white/10' :
-              'w-4 h-4 bg-black border border-white/10'
-            } rounded-full blur-sm`}
+                i % 4 === 2 ? 'w-3.5 h-3.5 bg-black border border-white/10' :
+                  'w-4 h-4 bg-black border border-white/10'
+              } rounded-full blur-sm`}
             style={{
               left: `${Math.random() * 100}%`,
               top: `${Math.random() * 100}%`,
@@ -542,14 +530,13 @@ const ContestProblems: React.FC = () => {
         {Array.from({ length: 30 }).map((_, i) => (
           <div
             key={`pastel-particle-${i}`}
-            className={`pastel-glow absolute ${
-              i % 6 === 0 ? 'w-2 h-2 bg-blue-400/70 rounded-full' :
+            className={`pastel-glow absolute ${i % 6 === 0 ? 'w-2 h-2 bg-blue-400/70 rounded-full' :
               i % 6 === 1 ? 'w-1.5 h-1.5 bg-purple-400/70 rounded-full' :
-              i % 6 === 2 ? 'w-2 h-2 bg-green-400/70 rounded-full' :
-              i % 6 === 3 ? 'w-1 h-1 bg-pink-400/70 rounded-full' :
-              i % 6 === 4 ? 'w-1.5 h-1.5 bg-cyan-400/70 rounded-full' :
-              'w-2 h-2 bg-yellow-400/70 rounded-full'
-            }`}
+                i % 6 === 2 ? 'w-2 h-2 bg-green-400/70 rounded-full' :
+                  i % 6 === 3 ? 'w-1 h-1 bg-pink-400/70 rounded-full' :
+                    i % 6 === 4 ? 'w-1.5 h-1.5 bg-cyan-400/70 rounded-full' :
+                      'w-2 h-2 bg-yellow-400/70 rounded-full'
+              }`}
             style={{
               left: `${Math.random() * 100}%`,
               top: `${Math.random() * 100}%`,
@@ -561,12 +548,11 @@ const ContestProblems: React.FC = () => {
         {Array.from({ length: 18 }).map((_, i) => (
           <div
             key={`pixel-fall-${i}`}
-            className={`light-pixel-fall absolute w-1 h-1 ${
-              i % 5 === 0 ? 'bg-blue-300/60' :
+            className={`light-pixel-fall absolute w-1 h-1 ${i % 5 === 0 ? 'bg-blue-300/60' :
               i % 5 === 1 ? 'bg-purple-300/60' :
-              i % 5 === 2 ? 'bg-green-300/60' :
-              i % 5 === 3 ? 'bg-pink-300/60' : 'bg-cyan-300/60'
-            } rounded-full`}
+                i % 5 === 2 ? 'bg-green-300/60' :
+                  i % 5 === 3 ? 'bg-pink-300/60' : 'bg-cyan-300/60'
+              } rounded-full`}
             style={{
               left: `${Math.random() * 100}%`,
               animationDelay: `${Math.random() * 7}s`,
@@ -577,12 +563,11 @@ const ContestProblems: React.FC = () => {
         {Array.from({ length: 10 }).map((_, i) => (
           <div
             key={`light-gaming-${i}`}
-            className={`light-gaming-float absolute ${
-              i % 4 === 0 ? 'w-3 h-3 bg-black border border-white/10' :
+            className={`light-gaming-float absolute ${i % 4 === 0 ? 'w-3 h-3 bg-black border border-white/10' :
               i % 4 === 1 ? 'w-2.5 h-2.5 bg-black border border-white/10' :
-              i % 4 === 2 ? 'w-3 h-3 bg-black border border-white/10' :
-              'w-2.5 h-2.5 bg-black border border-white/10'
-            } rounded-full blur-sm`}
+                i % 4 === 2 ? 'w-3 h-3 bg-black border border-white/10' :
+                  'w-2.5 h-2.5 bg-black border border-white/10'
+              } rounded-full blur-sm`}
             style={{
               left: `${Math.random() * 100}%`,
               top: `${Math.random() * 100}%`,
@@ -675,11 +660,10 @@ const ContestProblems: React.FC = () => {
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
                 disabled={tab.disabled}
-                className={`flex items-center px-4 py-2 rounded-lg font-medium transition-all duration-200 ${
-                  activeTab === tab.id
-                    ? "bg-blue-600 text-white shadow-md dark:bg-blue-700"
-                    : "text-gray-600 hover:text-blue-600 hover:bg-blue-50 dark:text-gray-300 dark:hover:text-blue-400 dark:hover:bg-gray-700"
-                } ${tab.disabled ? "opacity-50 cursor-not-allowed" : ""}`}
+                className={`flex items-center px-4 py-2 rounded-lg font-medium transition-all duration-200 ${activeTab === tab.id
+                  ? "bg-blue-600 text-white shadow-md dark:bg-blue-700"
+                  : "text-gray-600 hover:text-blue-600 hover:bg-blue-50 dark:text-gray-300 dark:hover:text-blue-400 dark:hover:bg-gray-700"
+                  } ${tab.disabled ? "opacity-50 cursor-not-allowed" : ""}`}
               >
                 {tab.icon}
                 <span className="ml-2">{tab.label}</span>
@@ -704,27 +688,24 @@ const ContestProblems: React.FC = () => {
                 return (
                   <Card
                     key={problem._id}
-                    className={`hover:shadow-xl transition-all duration-300 cursor-pointer group ${
-                      solved ? 'ring-2 ring-green-200 bg-green-50 dark:ring-green-600 dark:bg-green-950' : ''
-                    }`}
+                    className={`hover:shadow-xl transition-all duration-300 cursor-pointer group ${solved ? 'ring-2 ring-green-200 bg-green-50 dark:ring-green-600 dark:bg-green-950' : ''
+                      }`}
                     onClick={() => handleProblemClick(problem._id)}
                   >
                     <CardContent className="p-6">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center space-x-4">
-                          <div className={`flex items-center justify-center w-12 h-12 rounded-xl font-bold text-lg shadow-lg ${
-                            solved
-                              ? 'bg-black border border-white/10 text-white'
-                              : 'bg-black border border-white/10 text-white'
-                          }`}>
+                          <div className={`flex items-center justify-center w-12 h-12 rounded-xl font-bold text-lg shadow-lg ${solved
+                            ? 'bg-black border border-white/10 text-white'
+                            : 'bg-black border border-white/10 text-white'
+                            }`}>
                             {solved ? '' : String.fromCharCode(65 + index)}
                           </div>
                           <div>
-                            <h3 className={`text-xl font-bold flex items-center transition-colors ${
-                              solved
-                                ? 'text-green-700 group-hover:text-green-600 dark:text-green-400 dark:group-hover:text-green-300'
-                                : 'text-gray-900 group-hover:text-blue-600 dark:text-white dark:group-hover:text-blue-400'
-                            }`}>
+                            <h3 className={`text-xl font-bold flex items-center transition-colors ${solved
+                              ? 'text-green-700 group-hover:text-green-600 dark:text-green-400 dark:group-hover:text-green-300'
+                              : 'text-gray-900 group-hover:text-blue-600 dark:text-white dark:group-hover:text-blue-400'
+                              }`}>
                               {problem.title}
                               {solved && <CheckCircle className="h-6 w-6 text-green-600 ml-3 dark:text-green-400" />}
                             </h3>
@@ -733,7 +714,7 @@ const ContestProblems: React.FC = () => {
                               <span className="text-sm text-gray-600 font-medium dark:text-gray-300">Score: {problem.score} points</span>
                               {solved && (
                                 <Badge className="bg-green-100 text-green-800 border-green-200 dark:bg-green-700 dark:text-green-100 dark:border-green-600">
-                                   Solved
+                                  Solved
                                 </Badge>
                               )}
                             </div>
@@ -748,7 +729,7 @@ const ContestProblems: React.FC = () => {
                               ? 'bg-green-600 hover:bg-green-700 text-white dark:bg-green-700 dark:hover:bg-green-800'
                               : 'group-hover:bg-blue-50 group-hover:border-blue-300 dark:group-hover:bg-gray-700 dark:group-hover:border-blue-600'
                             }
-                            onClick={(e) => {
+                            onClick={(e: React.MouseEvent) => {
                               e.stopPropagation()
                               handleProblemClick(problem._id)
                             }}
@@ -780,23 +761,21 @@ const ContestProblems: React.FC = () => {
                   .map((participant, index) => (
                     <div
                       key={participant.user._id}
-                      className={`flex items-center justify-between p-4 rounded-xl transition-all duration-200 ${
-                        index < 3
-                          ? "bg-black border border-white/10 border-2 border-yellow-200 shadow-md dark:from-gray-700 dark:to-gray-800 dark:border-yellow-600"
-                          : "bg-gray-50 hover:bg-gray-100 dark:bg-gray-700 dark:hover:bg-gray-600"
-                      }`}
+                      className={`flex items-center justify-between p-4 rounded-xl transition-all duration-200 ${index < 3
+                        ? "bg-black border border-white/10 border-2 border-yellow-200 shadow-md dark:from-gray-700 dark:to-gray-800 dark:border-yellow-600"
+                        : "bg-gray-50 hover:bg-gray-100 dark:bg-gray-700 dark:hover:bg-gray-600"
+                        }`}
                     >
                       <div className="flex items-center space-x-4">
                         <div
-                          className={`flex items-center justify-center w-10 h-10 rounded-full font-bold text-lg shadow-md ${
-                            index === 0
+                          className={`flex items-center justify-center w-10 h-10 rounded-full font-bold text-lg shadow-md ${index === 0
+                            ? "bg-black border border-white/10 text-white"
+                            : index === 1
                               ? "bg-black border border-white/10 text-white"
-                              : index === 1
+                              : index === 2
                                 ? "bg-black border border-white/10 text-white"
-                                : index === 2
-                                  ? "bg-black border border-white/10 text-white"
-                                  : "bg-black border border-white/10 text-white"
-                          }`}
+                                : "bg-black border border-white/10 text-white"
+                            }`}
                         >
                           {index + 1}
                         </div>

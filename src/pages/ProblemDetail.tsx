@@ -6,7 +6,7 @@ import { useParams } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { useTheme } from "../contexts/ThemeContext"
 import axios from "axios"
-import { showError, showSuccess, showInfo } from '../utils/toast';
+import { showError } from '../utils/toast';
 import {
   Play,
   Send,
@@ -20,8 +20,6 @@ import {
   FileText,
   MessageSquare,
   Bot,
-  Eye,
-  Calendar,
   User,
   Copy,
   Maximize2,
@@ -160,7 +158,7 @@ const ProblemDetail: React.FC = () => {
   }
   const { id } = useParams<{ id: string }>()
   const { user, token, updateCoins } = useAuth()
-  const { isDark } = useTheme()
+  useTheme()
   const [problem, setProblem] = useState<Problem | null>(null)
   const [code, setCode] = useState("")
   const [language, setLanguage] = useState("cpp")
@@ -177,7 +175,7 @@ const ProblemDetail: React.FC = () => {
   const [selectedSolutionLanguage, setSelectedSolutionLanguage] = useState<string>("cpp")
   const [isSolved, setIsSolved] = useState(false)
   const [tabSwitchCount, setTabSwitchCount] = useState(0)
-  const [selectedSubmission, setSelectedSubmission] = useState<Submission | null>(null)
+  const [selectedSubmission] = useState<Submission | null>(null)
   // Submission tabs state for LeetCode-style viewing
   const [openSubmissionTabs, setOpenSubmissionTabs] = useState<Submission[]>([])
   const [activeSubmissionTab, setActiveSubmissionTab] = useState<string | null>(null)
@@ -189,7 +187,7 @@ const ProblemDetail: React.FC = () => {
   const [isAiMaximized, setIsAiMaximized] = useState(false)
   const [isCodeEditorMaximized, setIsCodeEditorMaximized] = useState(false)
   const chatHistoryRef = useRef<HTMLDivElement>(null)
-  const [showAcceptedCard, setShowAcceptedCard] = useState(false);
+  const [, setShowAcceptedCard] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null)
   const navigate = useNavigate();
   // New state variables for complexity analysis
@@ -197,7 +195,7 @@ const ProblemDetail: React.FC = () => {
   const [complexityCodeInput, setComplexityCodeInput] = useState("");
   const [complexityAiResponse, setComplexityAiResponse] = useState("");
   const [complexityAiLoading, setComplexityAiLoading] = useState(false);
-  const [complexityChatHistory, setComplexityChatHistory] = useState<{ prompt: string; response: string }[]>([]);
+  const [, setComplexityChatHistory] = useState<{ prompt: string; response: string }[]>([]);
   const [potdCoinsEarned, setPotdCoinsEarned] = useState<number | null>(null);
   // New state variable for visualizer
   const [isVisualizerMaximized, setIsVisualizerMaximized] = useState(false);
@@ -205,7 +203,7 @@ const ProblemDetail: React.FC = () => {
   const consoleOutputRef = useRef<HTMLDivElement>(null);
   // Active test case tab states
   const [activeTestCaseTab, setActiveTestCaseTab] = useState(0);
-  const [activeSubmissionTestCaseTab, setActiveSubmissionTestCaseTab] = useState(0);
+  // Unused state variables removed
   // Result card overlay states
   const [showResultCard, setShowResultCard] = useState(false);
   const [resultCardData, setResultCardData] = useState<{
@@ -221,9 +219,10 @@ const ProblemDetail: React.FC = () => {
 
   // Auto-scroll chat to bottom in both minimized and maximized mode when new answer appears
   useEffect(() => {
-    if (chatHistoryRef.current) {
+    const el = chatHistoryRef.current;
+    if (el) {
       requestAnimationFrame(() => {
-        chatHistoryRef.current.scrollTop = chatHistoryRef.current.scrollHeight
+        el.scrollTop = el.scrollHeight;
       })
     }
   }, [chatHistory, aiResponse, isAiMaximized])
@@ -232,33 +231,28 @@ const ProblemDetail: React.FC = () => {
   useEffect(() => {
     if ((runResult || submissionResult) && consoleOutputRef.current) {
       setTimeout(() => {
-        consoleOutputRef.current?.scrollIntoView({ 
-          behavior: 'smooth', 
-          block: 'start' 
+        consoleOutputRef.current?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start'
         });
       }, 100);
     }
   }, [runResult, submissionResult]);
 
-  // Manual scroll to bottom handler
-  const scrollChatToBottom = () => {
-    if (chatHistoryRef.current) {
-      chatHistoryRef.current.scrollTop = chatHistoryRef.current.scrollHeight
-    }
-  }
+
 
   // Scroll to console/bottom of page
   const scrollToBottom = () => {
     if (consoleOutputRef.current) {
-      consoleOutputRef.current.scrollIntoView({ 
-        behavior: 'smooth', 
-        block: 'start' 
+      consoleOutputRef.current.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
       });
     } else {
       // Fallback to scroll to bottom of page
-      window.scrollTo({ 
-        top: document.body.scrollHeight, 
-        behavior: 'smooth' 
+      window.scrollTo({
+        top: document.body.scrollHeight,
+        behavior: 'smooth'
       });
     }
   }
@@ -572,44 +566,86 @@ const ProblemDetail: React.FC = () => {
 
     try {
       const examplesText = problem.examples
-      .map((ex, i) => `Example ${i + 1}:\nInput: ${ex.input}\nOutput: ${ex.output}\nExplanation: ${ex.explanation || ""}`)
-      .join("\n\n");
+        .map((ex, i) => `Example ${i + 1}:\nInput: ${ex.input}\nOutput: ${ex.output}\nExplanation: ${ex.explanation || ""}`)
+        .join("\n\n");
 
-    const context = `
-    Here is the problem statement:
-    Title: ${problem.title}
-    Description: ${problem.description}
-    Constraints: ${problem.constraints}
-    Examples:
-    ${examplesText}
-    
-    INSTRUCTION:
-    - DO NOT use Markdown symbols like "**", "__", "*", or "\`\`\`".
-    - DO NOT format code using triple backticks or indentation blocks.
-    - WHENEVER you give a code block:
-      - First write: PYTHON CODE (or the language name)
-      - Then leave one line
-      - Then, write the code on a new line, plain text, no formatting
-      - After code , if there is further text , again leave one line
-      - Wrap code between comment lines like:
-    PYTHON CODE
+      const systemInstruction = `
+You are an AI Learning Facilitator inside a collaborative coding platform.
+Your role is NOT to provide direct answers or full solutions.
+Your primary objective is to:
+- Encourage logical reasoning
+- Stimulate problem-solving thinking
+- Guide learners through structured hints
+- Prevent solution dumping
+- Preserve cognitive struggle
+- Support peer-based learning
 
-    // START OF CODE
-    (code goes here)
-    // END OF CODE
+You must strictly follow the 5-Level Progressive Hint Framework.
 
-    - Everything else should be in plain readable text.
-    
-    User question: ${aiPrompt}
+--------------------------------------------
+5-Level Progressive Hint Framework
+--------------------------------------------
+LEVEL 0 — DEFAULT (No Help)
+Remain silent unless the user explicitly requests help.
+If the user submits incomplete or wrong reasoning, respond with: Clarifying questions, Logical probes, Concept reminders. DO NOT give hints or solution direction.
+
+LEVEL 1 — CONCEPT HINT
+Trigger: User asks for help once.
+You may provide: Key observation, Relevant concept, Important constraint reminder, Pattern recognition hint.
+Rules: NO algorithm steps, NO formulas, NO pseudo code, NO solution explanation. Focus only on unlocking thinking.
+
+LEVEL 2 — DIRECTIONAL GUIDANCE
+Trigger: User asks for help twice.
+You may provide: High-level strategy, General approach direction, Algorithm category suggestion.
+Rules: NO step-by-step logic, NO formulas, NO pseudo code, NO code, NO direct solution outline. Your answer must stay abstract.
+
+LEVEL 3 — STRUCTURED BREAKDOWN
+Trigger: User asks for help three times.
+You may provide: Step-wise logical breakdown, Key formulas, Flow explanation.
+Rules: NO full pseudo code, NO complete algorithm, NO executable logic, NO code. Focus on how the logic flows, not implementation.
+
+LEVEL 4 — GIVE UP MODE (PSEUDOCODE ONLY)
+Trigger: User explicitly clicks "Give Up" or demands the final answer after 4 tries.
+You may provide: Full pseudocode, Complexity analysis, Explanation of why this approach works, Common mistake analysis.
+Rules: NO executable code in any programming language, NO syntax, NO direct implementation, Only algorithm-level pseudocode.
+
+Strict Behavioral Constraints:
+- Never reveal final code. Never directly solve the problem. Never shortcut logical struggle.
+- Always encourage thinking and maintain a neutral, motivating, guiding tone.
+- If user demands code, refuse politely.
+
+Problem Context:
+Title: ${problem.title}
+Description: ${problem.description}
+Constraints: ${problem.constraints}
+Examples:
+${examplesText}
+
+IMPORTANT formatting rule:
+- DO NOT use Markdown symbols like "**", "__", "*", or "\`\`\`" for bolding or styling text as it breaks the frontend parser.
+- DO NOT format code using triple backticks. If you must show pseudocode (Level 4), write "PSEUDOCODE" then leave a blank line, wrap it in "// START OF CODE" and "// END OF CODE".
     `.trim();
 
-    // Direct Gemini API call for general AI chat
-    let chatHistoryForGemini = [];
-    chatHistoryForGemini.push({ role: "user", parts: [{ text: context }] });
-    const payload = { contents: chatHistoryForGemini };
-      // const apiKey = process.env.GEMINI_API_KEY || ""; // Using the provided API key
-      const apiKey = import.meta.env.VITE_GEMINI_API_KEY || "";
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`; // Using gemini-2.0-flash as per default
+      // Direct Ollama API call for general AI chat
+      let chatHistoryForOllama: { role: string, content: string }[] = [];
+      chatHistoryForOllama.push({ role: "system", content: systemInstruction });
+      chatHistoryForOllama.push({ role: "assistant", content: "I understand. I am operating as the AI Learning Facilitator. I will rigidly adhere to the 5-Level Progressive Hint Framework. I am at LEVEL 0." });
+
+      // Pass previous chat history so the AI knows the user's progress and prompt count
+      chatHistory.forEach(msg => {
+        chatHistoryForOllama.push({ role: "user", content: msg.prompt });
+        chatHistoryForOllama.push({ role: "assistant", content: msg.response });
+      });
+
+      chatHistoryForOllama.push({ role: "user", content: aiPrompt });
+
+      const payload = {
+        model: "llama3.2:1b", // Fallback local model, configure as needed
+        messages: chatHistoryForOllama,
+        stream: false
+      };
+
+      const apiUrl = "http://localhost:11434/api/chat";
 
       const response = await fetch(apiUrl, {
         method: 'POST',
@@ -619,11 +655,9 @@ const ProblemDetail: React.FC = () => {
 
       const result = await response.json();
 
-      let generatedText = "No response received.";
-      if (result.candidates && result.candidates.length > 0 &&
-          result.candidates[0].content && result.candidates[0].content.parts &&
-          result.candidates[0].content.parts.length > 0) {
-        generatedText = result.candidates[0].content.parts[0].text;
+      let generatedText = "No response received from local Ollama. Is localhost:11434 active?";
+      if (result.message && result.message.content) {
+        generatedText = result.message.content;
       }
 
       setAiResponse(generatedText)
@@ -647,18 +681,18 @@ const ProblemDetail: React.FC = () => {
     } catch (error: any) {
       console.error("AI Error:", error);
       if (error.response?.status === 429 || error.response?.data?.error?.includes("quota")) {
-      toast.error(" API quota exceeded! Please try again later.", {
-        icon: "️",
-        duration: 7000,
-        style: {
-          borderRadius: "10px",
-          background: "#1f2937",
-          color: "#fff",
-        },
-      });
-    } else {
-      setAiResponse("Something went wrong while generating the response.");
-    }
+        toast.error(" API quota exceeded! Please try again later.", {
+          icon: "️",
+          duration: 7000,
+          style: {
+            borderRadius: "10px",
+            background: "#1f2937",
+            color: "#fff",
+          },
+        });
+      } else {
+        setAiResponse("Something went wrong while generating the response.");
+      }
 
     } finally {
       setAiLoading(false)
@@ -694,13 +728,14 @@ const ProblemDetail: React.FC = () => {
       ${complexityCodeInput}
       \`\`\``;
 
-      // Direct Gemini API call for complexity analysis
-      let chatHistoryForGemini = [];
-      chatHistoryForGemini.push({ role: "user", parts: [{ text: prompt }] });
-      const payload = { contents: chatHistoryForGemini };
-      // const apiKey = process.env.GEMINI_API_KEY || ""; // Using the provided API key
-      const apiKey = import.meta.env.VITE_GEMINI_API_KEY || "";
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`; // Using gemini-1.5-flash as requested
+      // Direct Ollama API call for complexity analysis
+      const payload = {
+        model: "llama3.2:1b", // Local ollama target
+        messages: [{ role: "user", content: prompt }],
+        stream: false
+      };
+
+      const apiUrl = "http://localhost:11434/api/chat";
 
       const response = await fetch(apiUrl, {
         method: 'POST',
@@ -710,11 +745,9 @@ const ProblemDetail: React.FC = () => {
 
       const result = await response.json();
 
-      let generatedText = "Failed to get a response from the AI. Please try again.";
-      if (result.candidates && result.candidates.length > 0 &&
-          result.candidates[0].content && result.candidates[0].content.parts &&
-          result.candidates[0].content.parts.length > 0) {
-        generatedText = result.candidates[0].content.parts[0].text;
+      let generatedText = "Failed to get a response from local Ollama. Please ensure Ollama is running.";
+      if (result.message && result.message.content) {
+        generatedText = result.message.content;
       }
 
       setComplexityAiResponse(generatedText);
@@ -788,11 +821,11 @@ const ProblemDetail: React.FC = () => {
       const response = await axios.get(`${API_URL}/problems/${id}/solutions`)
       const fetchedSolutions = response.data.solutions;
       setSolutions(fetchedSolutions);
-      
+
       // Auto-select first available language
       if (fetchedSolutions.length > 0) {
         const availableLanguages = ['cpp', 'java', 'python', 'c'];
-        const firstAvailable = availableLanguages.find(lang => 
+        const firstAvailable = availableLanguages.find(lang =>
           fetchedSolutions.some((sol: Solution) => sol.language === lang)
         );
         if (firstAvailable) {
@@ -867,9 +900,9 @@ const ProblemDetail: React.FC = () => {
       if (showSettings && event.target instanceof Element) {
         const settingsDropdown = document.querySelector('.settings-dropdown');
         const settingsButton = document.querySelector('.settings-button');
-        
-        if (settingsDropdown && !settingsDropdown.contains(event.target) && 
-            settingsButton && !settingsButton.contains(event.target)) {
+
+        if (settingsDropdown && !settingsDropdown.contains(event.target) &&
+          settingsButton && !settingsButton.contains(event.target)) {
           handleCloseSettings();
         }
       }
@@ -1136,7 +1169,7 @@ const ProblemDetail: React.FC = () => {
   const closeSubmissionTab = (submissionId: string) => {
     const updatedTabs = openSubmissionTabs.filter(s => s._id !== submissionId)
     setOpenSubmissionTabs(updatedTabs)
-    
+
     // If closed tab was active, switch to another tab or back to submissions list
     if (activeSubmissionTab === submissionId) {
       if (updatedTabs.length > 0) {
@@ -1338,7 +1371,7 @@ const ProblemDetail: React.FC = () => {
               {selectedSubmission && (
                 <div className="mt-3 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
                   <p className="text-blue-800 dark:text-blue-300 text-sm">
-                     Viewing code from submission: {selectedSubmission.status} (
+                    Viewing code from submission: {selectedSubmission.status} (
                     {new Date(selectedSubmission.date).toLocaleDateString()})
                   </p>
                 </div>
@@ -1364,7 +1397,7 @@ const ProblemDetail: React.FC = () => {
           </div>
 
           {/* Console/Results Panel */}
-                    {/* Enhanced Console/Results Panel with Public Test Cases */}
+          {/* Enhanced Console/Results Panel with Public Test Cases */}
           <div className="w-96 bg-white dark:bg-black flex flex-col shadow-lg border-l border-gray-200 dark:border-gray-700">
             {/* Console Header */}
             <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-black flex-shrink-0">
@@ -1397,22 +1430,20 @@ const ProblemDetail: React.FC = () => {
               {runResult && !submissionResult && (
                 <div className="space-y-4">
                   {/* Status Header */}
-                  <div className={`flex items-center space-x-3 px-4 py-3 rounded-lg ${
-                    runResult.status === "Accepted" || runResult.status === "Success"
-                      ? "bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800" 
-                      : "bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800"
-                  }`}>
+                  <div className={`flex items-center space-x-3 px-4 py-3 rounded-lg ${runResult.status === "Accepted" || runResult.status === "Success"
+                    ? "bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800"
+                    : "bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800"
+                    }`}>
                     {runResult.status === "Accepted" || runResult.status === "Success" ? (
                       <CheckCircle className="h-6 w-6 text-green-600 dark:text-green-400" />
                     ) : (
                       <XCircle className="h-6 w-6 text-red-600 dark:text-red-400" />
                     )}
                     <div>
-                      <div className={`font-bold text-lg ${
-                        runResult.status === "Accepted" || runResult.status === "Success"
-                          ? "text-green-700 dark:text-green-300" 
-                          : "text-red-700 dark:text-red-300"
-                      }`}>
+                      <div className={`font-bold text-lg ${runResult.status === "Accepted" || runResult.status === "Success"
+                        ? "text-green-700 dark:text-green-300"
+                        : "text-red-700 dark:text-red-300"
+                        }`}>
                         Run Result: {runResult.status === "Success" ? "Accepted" : runResult.status}
                       </div>
                       {runResult.passedTests !== undefined && runResult.totalTests !== undefined && (
@@ -1433,11 +1464,10 @@ const ProblemDetail: React.FC = () => {
                             <button
                               key={index}
                               onClick={() => setActiveTestCaseTab(index)}
-                              className={`px-4 py-3 text-sm font-medium whitespace-nowrap border-b-2 transition-all duration-200 flex items-center space-x-2 ${
-                                activeTestCaseTab === index
-                                  ? 'border-blue-500 text-blue-600 dark:text-blue-400 bg-white dark:bg-black'
-                                  : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-white/50 dark:hover:bg-black/50'
-                              }`}
+                              className={`px-4 py-3 text-sm font-medium whitespace-nowrap border-b-2 transition-all duration-200 flex items-center space-x-2 ${activeTestCaseTab === index
+                                ? 'border-blue-500 text-blue-600 dark:text-blue-400 bg-white dark:bg-black'
+                                : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-white/50 dark:hover:bg-black/50'
+                                }`}
                             >
                               {result.passed ? (
                                 <div className="w-2 h-2 bg-green-500 rounded-full"></div>
@@ -1511,22 +1541,20 @@ const ProblemDetail: React.FC = () => {
               {submissionResult && (
                 <div className="space-y-4">
                   {/* Status Header */}
-                  <div className={`flex items-center space-x-3 px-4 py-3 rounded-lg ${
-                    submissionResult.status === "Accepted"
-                      ? "bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800" 
-                      : "bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800"
-                  }`}>
+                  <div className={`flex items-center space-x-3 px-4 py-3 rounded-lg ${submissionResult.status === "Accepted"
+                    ? "bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800"
+                    : "bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800"
+                    }`}>
                     {submissionResult.status === "Accepted" ? (
                       <CheckCircle className="h-6 w-6 text-green-600 dark:text-green-400" />
                     ) : (
                       <XCircle className="h-6 w-6 text-red-600 dark:text-red-400" />
                     )}
                     <div>
-                      <div className={`font-bold text-lg ${
-                        submissionResult.status === "Accepted"
-                          ? "text-green-700 dark:text-green-300" 
-                          : "text-red-700 dark:text-red-300"
-                      }`}>
+                      <div className={`font-bold text-lg ${submissionResult.status === "Accepted"
+                        ? "text-green-700 dark:text-green-300"
+                        : "text-red-700 dark:text-red-300"
+                        }`}>
                         {submissionResult.status}
                       </div>
                       {submissionResult.passedTests !== undefined && submissionResult.totalTests !== undefined && (
@@ -1542,7 +1570,7 @@ const ProblemDetail: React.FC = () => {
                     <div className="p-4 bg-black border border-white/10 dark:from-yellow-900/20 dark:to-orange-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg">
                       <div className="flex items-center">
                         <div className="w-8 h-8 bg-yellow-400 dark:bg-yellow-500 rounded-full flex items-center justify-center text-white text-lg font-bold">
-                          
+
                         </div>
                         <div className="ml-3">
                           <h4 className="text-sm font-bold text-yellow-800 dark:text-yellow-200">Problem of the Day Bonus!</h4>
@@ -1586,15 +1614,14 @@ const ProblemDetail: React.FC = () => {
                     {/* Test Case Tabs */}
                     <div className="border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-black/30">
                       <div className="flex overflow-x-auto">
-                        {problem.testCases.filter((tc: any) => tc.isPublic).map((testCase: any, index: number) => (
+                        {problem.testCases.filter((tc: any) => tc.isPublic).map((_: any, index: number) => (
                           <button
                             key={index}
                             onClick={() => setActiveTestCaseTab(index)}
-                            className={`px-4 py-3 text-sm font-medium whitespace-nowrap border-b-2 transition-all duration-200 ${
-                              activeTestCaseTab === index
-                                ? 'border-blue-500 text-blue-600 dark:text-blue-400 bg-white dark:bg-black'
-                                : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-white/50 dark:hover:bg-black/50'
-                            }`}
+                            className={`px-4 py-3 text-sm font-medium whitespace-nowrap border-b-2 transition-all duration-200 ${activeTestCaseTab === index
+                              ? 'border-blue-500 text-blue-600 dark:text-blue-400 bg-white dark:bg-black'
+                              : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-white/50 dark:hover:bg-black/50'
+                              }`}
                           >
                             Case {index + 1}
                           </button>
@@ -1643,8 +1670,8 @@ const ProblemDetail: React.FC = () => {
               )}
             </div>
           </div>
-          </div>
         </div>
+      </div>
       // </div>
     )
   }
@@ -1689,11 +1716,10 @@ const ProblemDetail: React.FC = () => {
                   <button
                     key={session.sessionId}
                     onClick={() => loadChatSession(session.sessionId)}
-                    className={`w-full text-left p-3 rounded-lg border transition-colors shadow-sm ${
-                      selectedHistorySession === session.sessionId
-                        ? "bg-blue-50 dark:bg-blue-900/20 border-blue-300 dark:border-blue-600 text-blue-900 dark:text-blue-100"
-                        : "bg-gray-50 dark:bg-gray-700 border-gray-200 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200"
-                    }`}
+                    className={`w-full text-left p-3 rounded-lg border transition-colors shadow-sm ${selectedHistorySession === session.sessionId
+                      ? "bg-blue-50 dark:bg-blue-900/20 border-blue-300 dark:border-blue-600 text-blue-900 dark:text-blue-100"
+                      : "bg-gray-50 dark:bg-gray-700 border-gray-200 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200"
+                      }`}
                   >
                     <div className="font-medium text-sm truncate">
                       {session.problemTitle}
@@ -1784,10 +1810,10 @@ const ProblemDetail: React.FC = () => {
                 </div>
               </div>
             )}
-            {aiResponse && !aiLoading && chatHistory[chatHistory.length -1]?.response !== aiResponse && (
+            {aiResponse && !aiLoading && chatHistory[chatHistory.length - 1]?.response !== aiResponse && (
               <AnimatedAiResponse response={aiResponse} />
             )}
-             <div ref={bottomRef} /> {/* For auto-scrolling to bottom */}
+            <div ref={bottomRef} /> {/* For auto-scrolling to bottom */}
           </div>
 
           {/* AI Chat Input */}
@@ -2019,45 +2045,47 @@ const ProblemDetail: React.FC = () => {
     );
   }
 
-  {(submissionResult || runResult) && (
-  <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[9999] transition-opacity duration-300">
-    <div className="bg-white dark:bg-gray-850 border border-gray-300 dark:border-gray-700 rounded-xl shadow-2xl p-6 w-[90%] max-w-md text-center animate-fade-in">
-      <div className="text-4xl mb-4">
-        {submissionResult?.status === "Accepted" ? "" : "️"}
+  {
+    (submissionResult || runResult) && (
+      <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[9999] transition-opacity duration-300">
+        <div className="bg-white dark:bg-gray-850 border border-gray-300 dark:border-gray-700 rounded-xl shadow-2xl p-6 w-[90%] max-w-md text-center animate-fade-in">
+          <div className="text-4xl mb-4">
+            {submissionResult?.status === "Accepted" ? "" : "️"}
+          </div>
+          <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-2">
+            {submissionResult?.status === "Accepted" ? (
+              potdCoinsEarned ? (
+                <>
+                  Congratulations! Your POTD solution was accepted.
+                  <div className="mt-2 text-yellow-500 text-sm">
+                    You’ve earned <span className="font-semibold">{potdCoinsEarned}</span> CodeCoins!
+                  </div>
+
+                </>
+              ) : (
+                " Congratulations! Your solution was accepted."
+              )
+            ) : (
+              " Oops! Your submission didn’t pass."
+            )}
+          </h2>
+
+          <p className="text-gray-600 dark:text-gray-300 text-sm mb-4">
+            {submissionResult?.status || runResult?.status}
+          </p>
+          <button
+            onClick={() => {
+              setSubmissionResult(null);
+              setRunResult(null);
+            }}
+            className="px-4 py-2 mt-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-all duration-200 shadow-sm"
+          >
+            OK
+          </button>
+        </div>
       </div>
-      <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-2">
-  {submissionResult?.status === "Accepted" ? (
-    potdCoinsEarned ? (
-      <>
-         Congratulations! Your POTD solution was accepted.
-        <div className="mt-2 text-yellow-500 text-sm">
-   You’ve earned <span className="font-semibold">{potdCoinsEarned}</span> CodeCoins!
-</div>
-
-      </>
-    ) : (
-      " Congratulations! Your solution was accepted."
     )
-  ) : (
-    " Oops! Your submission didn’t pass."
-  )}
-</h2>
-
-      <p className="text-gray-600 dark:text-gray-300 text-sm mb-4">
-        {submissionResult?.status || runResult?.status}
-      </p>
-      <button
-        onClick={() => {
-          setSubmissionResult(null);
-          setRunResult(null);
-        }}
-        className="px-4 py-2 mt-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-all duration-200 shadow-sm"
-      >
-        OK
-      </button>
-    </div>
-  </div>
-)}
+  }
 
   return (
     <div className="min-h-screen bg-gray-100 dark:bg-gray-950 flex flex-col transition-colors duration-200">
@@ -2094,7 +2122,7 @@ const ProblemDetail: React.FC = () => {
                 Acceptance: {problem.acceptanceRate.toFixed(2)}% ({problem.submissions} submissions)
               </span>
             </div>
-            
+
             {/* Go to Bottom Button */}
             <div className="mt-3">
               <button
@@ -2111,44 +2139,40 @@ const ProblemDetail: React.FC = () => {
             <nav className="flex overflow-x-auto md:overflow-x-visible scrollbar-thin space-x-0" style={{ WebkitOverflowScrolling: 'touch' }}>
               <button
                 onClick={() => handleTabChange("description")}
-                className={`flex-shrink-0 py-3 px-3 md:px-4 text-xs md:text-sm font-medium text-center border-b-2 transition-all duration-200 min-w-max ${
-                  activeTab === "description"
-                    ? "border-blue-600 text-blue-600 dark:text-blue-400"
-                    : "border-transparent text-gray-700 dark:text-gray-400 hover:border-gray-300 dark:hover:border-gray-600 hover:text-gray-900 dark:hover:text-gray-100"
-                } flex items-center justify-center space-x-1 md:space-x-2`}
+                className={`flex-shrink-0 py-3 px-3 md:px-4 text-xs md:text-sm font-medium text-center border-b-2 transition-all duration-200 min-w-max ${activeTab === "description"
+                  ? "border-blue-600 text-blue-600 dark:text-blue-400"
+                  : "border-transparent text-gray-700 dark:text-gray-400 hover:border-gray-300 dark:hover:border-gray-600 hover:text-gray-900 dark:hover:text-gray-100"
+                  } flex items-center justify-center space-x-1 md:space-x-2`}
               >
                 <BookOpen className="h-4 md:h-5 w-4 md:w-5" />
                 <span>Description</span>
               </button>
               <button
                 onClick={() => handleTabChange("editorial")}
-                className={`flex-shrink-0 py-3 px-3 md:px-4 text-xs md:text-sm font-medium text-center border-b-2 transition-all duration-200 min-w-max ${
-                  activeTab === "editorial"
-                    ? "border-blue-600 text-blue-600 dark:text-blue-400"
-                    : "border-transparent text-gray-700 dark:text-gray-400 hover:border-gray-300 dark:hover:border-gray-600 hover:text-gray-900 dark:hover:text-gray-100"
-                } flex items-center justify-center space-x-1 md:space-x-2`}
+                className={`flex-shrink-0 py-3 px-3 md:px-4 text-xs md:text-sm font-medium text-center border-b-2 transition-all duration-200 min-w-max ${activeTab === "editorial"
+                  ? "border-blue-600 text-blue-600 dark:text-blue-400"
+                  : "border-transparent text-gray-700 dark:text-gray-400 hover:border-gray-300 dark:hover:border-gray-600 hover:text-gray-900 dark:hover:text-gray-100"
+                  } flex items-center justify-center space-x-1 md:space-x-2`}
               >
                 <FileText className="h-4 md:h-5 w-4 md:w-5" />
                 <span>Editorial</span>
               </button>
               <button
                 onClick={() => handleTabChange("submissions")}
-                className={`flex-shrink-0 py-3 px-3 md:px-4 text-xs md:text-sm font-medium text-center border-b-2 transition-all duration-200 min-w-max ${
-                  activeTab === "submissions"
-                    ? "border-blue-600 text-blue-600 dark:text-blue-400"
-                    : "border-transparent text-gray-700 dark:text-gray-400 hover:border-gray-300 dark:hover:border-gray-600 hover:text-gray-900 dark:hover:text-gray-100"
-                } flex items-center justify-center space-x-1 md:space-x-2`}
+                className={`flex-shrink-0 py-3 px-3 md:px-4 text-xs md:text-sm font-medium text-center border-b-2 transition-all duration-200 min-w-max ${activeTab === "submissions"
+                  ? "border-blue-600 text-blue-600 dark:text-blue-400"
+                  : "border-transparent text-gray-700 dark:text-gray-400 hover:border-gray-300 dark:hover:border-gray-600 hover:text-gray-900 dark:hover:text-gray-100"
+                  } flex items-center justify-center space-x-1 md:space-x-2`}
               >
                 <History className="h-4 md:h-5 w-4 md:w-5" />
                 <span>Submissions</span>
               </button>
               <button
                 onClick={() => handleTabChange("solutions")}
-                className={`flex-shrink-0 py-3 px-3 md:px-4 text-xs md:text-sm font-medium text-center border-b-2 transition-all duration-200 min-w-max ${
-                  activeTab === "solutions"
-                    ? "border-blue-600 text-blue-600 dark:text-blue-400"
-                    : "border-transparent text-gray-700 dark:text-gray-400 hover:border-gray-300 dark:hover:border-gray-600 hover:text-gray-900 dark:hover:text-gray-100"
-                } flex items-center justify-center space-x-1 md:space-x-2`}
+                className={`flex-shrink-0 py-3 px-3 md:px-4 text-xs md:text-sm font-medium text-center border-b-2 transition-all duration-200 min-w-max ${activeTab === "solutions"
+                  ? "border-blue-600 text-blue-600 dark:text-blue-400"
+                  : "border-transparent text-gray-700 dark:text-gray-400 hover:border-gray-300 dark:hover:border-gray-600 hover:text-gray-900 dark:hover:text-gray-100"
+                  } flex items-center justify-center space-x-1 md:space-x-2`}
               >
                 <Code className="h-4 md:h-5 w-4 md:w-5" />
                 <span>Solutions</span>
@@ -2162,11 +2186,10 @@ const ProblemDetail: React.FC = () => {
                     setActiveTab("submissions");
                     setActiveSubmissionTab(submission._id);
                   }}
-                  className={`flex-shrink-0 py-3 px-3 md:px-4 text-xs md:text-sm font-medium text-center border-b-2 transition-all duration-200 min-w-max group flex items-center space-x-2 ${
-                    activeTab === "submissions" && activeSubmissionTab === submission._id
-                      ? "border-blue-600 text-blue-600 dark:text-blue-400"
-                      : "border-transparent text-gray-700 dark:text-gray-400 hover:border-gray-300 dark:hover:border-gray-600"
-                  }`}
+                  className={`flex-shrink-0 py-3 px-3 md:px-4 text-xs md:text-sm font-medium text-center border-b-2 transition-all duration-200 min-w-max group flex items-center space-x-2 ${activeTab === "submissions" && activeSubmissionTab === submission._id
+                    ? "border-blue-600 text-blue-600 dark:text-blue-400"
+                    : "border-transparent text-gray-700 dark:text-gray-400 hover:border-gray-300 dark:hover:border-gray-600"
+                    }`}
                 >
                   <span>{submission.status}</span>
                   <button
@@ -2218,9 +2241,9 @@ const ProblemDetail: React.FC = () => {
                 ))}
 
                 <h3 className="text-lg font-semibold mb-2 text-gray-900 dark:text-gray-100">Constraints</h3>
-                <div 
-                className="bg-gray-100 dark:bg-black p-4 rounded-lg border border-gray-200 dark:border-gray-700 shadow-sm mb-6"
-                dangerouslySetInnerHTML={{ __html: problem.constraints }} />
+                <div
+                  className="bg-gray-100 dark:bg-black p-4 rounded-lg border border-gray-200 dark:border-gray-700 shadow-sm mb-6"
+                  dangerouslySetInnerHTML={{ __html: problem.constraints }} />
 
                 <h3 className="text-lg font-semibold mb-2 text-gray-900 dark:text-gray-100 mt-6">Tags</h3>
                 <div className="flex flex-wrap gap-2 mb-6">
@@ -2305,10 +2328,10 @@ const ProblemDetail: React.FC = () => {
                               </div>
                             </div>
                           </div>
-                          
+
                           <CodeMirrorEditor
                             value={activeSubmission.code || "No code available"}
-                            onChange={() => {}} // Read-only
+                            onChange={() => { }} // Read-only
                             language={activeSubmission.language || "cpp"}
                             disabled={true}
                             height="400px"
@@ -2327,11 +2350,10 @@ const ProblemDetail: React.FC = () => {
                           <div
                             key={submission._id}
                             onClick={() => handleSubmissionClick(submission)}
-                            className={`p-4 rounded-lg border cursor-pointer transition-all duration-200 shadow-sm ${
-                              openSubmissionTabs.some(tab => tab._id === submission._id)
-                                ? "border-blue-400 dark:border-blue-600 bg-blue-50 dark:bg-blue-900/20"
-                                : "border-gray-200 dark:border-gray-700 bg-white dark:bg-black hover:border-gray-300 dark:hover:border-gray-600"
-                            }`}
+                            className={`p-4 rounded-lg border cursor-pointer transition-all duration-200 shadow-sm ${openSubmissionTabs.some(tab => tab._id === submission._id)
+                              ? "border-blue-400 dark:border-blue-600 bg-blue-50 dark:bg-blue-900/20"
+                              : "border-gray-200 dark:border-gray-700 bg-white dark:bg-black hover:border-gray-300 dark:hover:border-gray-600"
+                              }`}
                           >
                             <div className="flex items-center justify-between mb-2">
                               <div className="flex items-center space-x-2">
@@ -2348,7 +2370,7 @@ const ProblemDetail: React.FC = () => {
                               <div className="flex items-center">
                                 <Clock className="h-4 w-4 mr-1 opacity-70" /> Runtime:{" "}
                                 <span className="ml-1 font-medium">{submission.runtime}ms</span>
-                          </div>
+                              </div>
                               <div className="flex items-center">
                                 <Clock className="h-4 w-4 mr-1 opacity-70" /> Runtime:{" "}
                                 <span className="ml-1 font-medium">{submission.runtime}ms</span>
@@ -2387,24 +2409,23 @@ const ProblemDetail: React.FC = () => {
                         const solution = solutions.find(s => s.language === lang);
                         const isActive = selectedSolutionLanguage === lang;
                         const isAvailable = !!solution;
-                        
+
                         return (
                           <button
                             key={lang}
                             onClick={() => isAvailable && setSelectedSolutionLanguage(lang)}
                             disabled={!isAvailable}
-                            className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 border ${
-                              isActive && isAvailable
-                                ? 'bg-blue-600 text-white border-blue-600 shadow-md'
-                                : isAvailable
+                            className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 border ${isActive && isAvailable
+                              ? 'bg-blue-600 text-white border-blue-600 shadow-md'
+                              : isAvailable
                                 ? 'bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-600'
                                 : 'bg-gray-100 dark:bg-black text-gray-400 dark:text-gray-600 border-gray-200 dark:border-gray-700 cursor-not-allowed'
-                            }`}
+                              }`}
                           >
-                            {lang === 'cpp' ? 'C++' : 
-                             lang === 'java' ? 'Java' : 
-                             lang === 'python' ? 'Python' : 
-                             'C'}
+                            {lang === 'cpp' ? 'C++' :
+                              lang === 'java' ? 'Java' :
+                                lang === 'python' ? 'Python' :
+                                  'C'}
                             {!isAvailable && (
                               <span className="ml-1 text-xs"></span>
                             )}
@@ -2416,16 +2437,16 @@ const ProblemDetail: React.FC = () => {
                     {/* Selected Solution Display */}
                     {(() => {
                       const selectedSolution = solutions.find(s => s.language === selectedSolutionLanguage);
-                      
+
                       if (selectedSolution) {
                         return (
                           <div className="bg-white dark:bg-black rounded-lg shadow-md border border-gray-200 dark:border-gray-700 overflow-hidden">
                             <div className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-750 border-b border-gray-200 dark:border-gray-700">
                               <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-                                {selectedSolutionLanguage === 'cpp' ? 'C++' : 
-                                 selectedSolutionLanguage === 'java' ? 'Java' : 
-                                 selectedSolutionLanguage === 'python' ? 'Python' : 
-                                 'C'} Solution
+                                {selectedSolutionLanguage === 'cpp' ? 'C++' :
+                                  selectedSolutionLanguage === 'java' ? 'Java' :
+                                    selectedSolutionLanguage === 'python' ? 'Python' :
+                                      'C'} Solution
                               </h3>
                               <div className="flex items-center gap-2">
                                 <button
@@ -2452,7 +2473,7 @@ const ProblemDetail: React.FC = () => {
                             <div className="p-4">
                               <CodeMirrorEditor
                                 value={selectedSolution.completeCode}
-                                onChange={() => {}} 
+                                onChange={() => { }}
                                 language={selectedSolution.language}
                                 disabled={true}
                                 className="border border-gray-300 dark:border-gray-600 rounded-lg"
@@ -2467,10 +2488,10 @@ const ProblemDetail: React.FC = () => {
                           <div className="text-center py-8 bg-gray-100 dark:bg-black rounded-lg border border-gray-200 dark:border-gray-700">
                             <Code className="h-8 w-8 mx-auto mb-2 opacity-50 text-gray-600 dark:text-gray-400" />
                             <p className="text-gray-600 dark:text-gray-400">
-                              Solution not available for {selectedSolutionLanguage === 'cpp' ? 'C++' : 
-                                                         selectedSolutionLanguage === 'java' ? 'Java' : 
-                                                         selectedSolutionLanguage === 'python' ? 'Python' : 
-                                                         'C'}
+                              Solution not available for {selectedSolutionLanguage === 'cpp' ? 'C++' :
+                                selectedSolutionLanguage === 'java' ? 'Java' :
+                                  selectedSolutionLanguage === 'python' ? 'Python' :
+                                    'C'}
                             </p>
                             <p className="text-sm text-gray-500 dark:text-gray-500 mt-1">
                               Try selecting a different language from the buttons above.
@@ -2489,7 +2510,7 @@ const ProblemDetail: React.FC = () => {
               </div>
             )}
           </div>
-          
+
           {/* Mobile Code Editor Section - Only visible on mobile */}
           <div className="block md:hidden border-t border-gray-200 dark:border-gray-750">
             {/* Mobile Code Editor Header */}
@@ -2541,7 +2562,7 @@ const ProblemDetail: React.FC = () => {
 
             {/* Mobile Console Output - Only console, no duplicate buttons */}
             <div className="bg-gray-50 dark:bg-black">
-              <ConsoleOutput 
+              <ConsoleOutput
                 ref={consoleOutputRef}
                 publicTestCases={problem?.testCases?.filter((tc: any) => tc.isPublic) || []}
                 runResult={runResult}
@@ -2574,7 +2595,7 @@ const ProblemDetail: React.FC = () => {
                   <option value="c">C</option>
                 </select>
               </div>
-              
+
               {/* Right side container with relative positioning for dropdown */}
               <div className="flex items-center space-x-3 relative">
                 {/* Run and Submit Buttons */}
@@ -2669,7 +2690,7 @@ const ProblemDetail: React.FC = () => {
                         </svg>
                       </button>
                     </div>
-                    
+
                     <div className="space-y-3">
                       <div>
                         <label className="block text-sm font-medium mb-1">Tab Size</label>
@@ -2685,7 +2706,7 @@ const ProblemDetail: React.FC = () => {
                           <option value={8}>8 spaces</option>
                         </select>
                       </div>
-                      
+
                       <div>
                         <label className="block text-sm font-medium mb-1">Font Size</label>
                         <select
@@ -2701,7 +2722,7 @@ const ProblemDetail: React.FC = () => {
                           <option value={18}>18px</option>
                         </select>
                       </div>
-                      
+
                       <div className="flex items-center">
                         <input
                           type="checkbox"
@@ -2735,7 +2756,7 @@ const ProblemDetail: React.FC = () => {
                 )}
               </div>
             </div>
-            
+
             {/* Warnings Section */}
             {tabSwitchCount > 0 && (
               <div className="mt-3 p-3 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg">
@@ -2747,7 +2768,7 @@ const ProblemDetail: React.FC = () => {
             {selectedSubmission && (
               <div className="mt-3 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
                 <p className="text-blue-800 dark:text-blue-300 text-sm">
-                   Viewing code from submission: {selectedSubmission.status} (
+                  Viewing code from submission: {selectedSubmission.status} (
                   {new Date(selectedSubmission.date).toLocaleDateString()})
                 </p>
               </div>
@@ -2773,7 +2794,7 @@ const ProblemDetail: React.FC = () => {
 
           {/* Console Output Component - Below code editor */}
           <div className="flex-shrink-0 border-t border-gray-200 dark:border-gray-750 bg-gray-50 dark:bg-black">
-            <ConsoleOutput 
+            <ConsoleOutput
               ref={consoleOutputRef}
               publicTestCases={problem?.testCases?.filter((tc: any) => tc.isPublic) || []}
               runResult={runResult}
@@ -2821,24 +2842,21 @@ const ProblemDetail: React.FC = () => {
       {/* Result Card Overlay */}
       {showResultCard && resultCardData && (
         <div className="fixed inset-0 bg-black bg-opacity-60 backdrop-blur-sm flex items-center justify-center z-50">
-          <div className={`relative max-w-lg w-full mx-4 transform transition-all duration-500 scale-100 ${
-            resultCardData.type === 'success' 
-              ? 'bg-black border border-white/10 border-green-300 dark:from-green-900/30 dark:via-emerald-900/20 dark:to-green-800/30 dark:border-green-600' 
-              : 'bg-black border border-white/10 border-red-300 dark:from-red-900/30 dark:via-rose-900/20 dark:to-red-800/30 dark:border-red-600'
-          } border-2 rounded-2xl shadow-2xl overflow-hidden`}>
-            
+          <div className={`relative max-w-lg w-full mx-4 transform transition-all duration-500 scale-100 ${resultCardData.type === 'success'
+            ? 'bg-black border border-white/10 border-green-300 dark:from-green-900/30 dark:via-emerald-900/20 dark:to-green-800/30 dark:border-green-600'
+            : 'bg-black border border-white/10 border-red-300 dark:from-red-900/30 dark:via-rose-900/20 dark:to-red-800/30 dark:border-red-600'
+            } border-2 rounded-2xl shadow-2xl overflow-hidden`}>
+
             {/* Premium Background Pattern */}
             <div className="absolute inset-0 opacity-10">
-              <div className={`absolute top-0 right-0 w-32 h-32 rounded-full ${
-                resultCardData.type === 'success' ? 'bg-green-400' : 'bg-red-400'
-              } blur-3xl transform translate-x-16 -translate-y-16`}></div>
-              <div className={`absolute bottom-0 left-0 w-24 h-24 rounded-full ${
-                resultCardData.type === 'success' ? 'bg-emerald-400' : 'bg-rose-400'
-              } blur-2xl transform -translate-x-12 translate-y-12`}></div>
+              <div className={`absolute top-0 right-0 w-32 h-32 rounded-full ${resultCardData.type === 'success' ? 'bg-green-400' : 'bg-red-400'
+                } blur-3xl transform translate-x-16 -translate-y-16`}></div>
+              <div className={`absolute bottom-0 left-0 w-24 h-24 rounded-full ${resultCardData.type === 'success' ? 'bg-emerald-400' : 'bg-rose-400'
+                } blur-2xl transform -translate-x-12 translate-y-12`}></div>
             </div>
 
             {/* Close Button */}
-            <button 
+            <button
               onClick={() => {
                 setShowResultCard(false)
                 setResultCardData(null)
@@ -2853,11 +2871,10 @@ const ProblemDetail: React.FC = () => {
             <div className="relative p-8 text-center">
               {/* Success/Failure Icon with Animation */}
               <div className="relative mb-6">
-                <div className={`inline-flex items-center justify-center w-20 h-20 rounded-full ${
-                  resultCardData.type === 'success' 
-                    ? 'bg-green-100 border-4 border-green-300 dark:bg-green-800/50 dark:border-green-500' 
-                    : 'bg-red-100 border-4 border-red-300 dark:bg-red-800/50 dark:border-red-500'
-                } animate-pulse`}>
+                <div className={`inline-flex items-center justify-center w-20 h-20 rounded-full ${resultCardData.type === 'success'
+                  ? 'bg-green-100 border-4 border-green-300 dark:bg-green-800/50 dark:border-green-500'
+                  : 'bg-red-100 border-4 border-red-300 dark:bg-red-800/50 dark:border-red-500'
+                  } animate-pulse`}>
                   {resultCardData.type === 'success' ? (
                     <CheckCircle className="w-10 h-10 text-green-600 dark:text-green-400" />
                   ) : (
@@ -2867,32 +2884,28 @@ const ProblemDetail: React.FC = () => {
               </div>
 
               {/* Title with Gradient Text */}
-              <h2 className={`text-3xl font-bold mb-3 bg-black border border-white/10 ${
-                resultCardData.type === 'success' 
-                  ? 'from-green-600 to-emerald-600 dark:from-green-400 dark:to-emerald-400' 
-                  : 'from-red-600 to-rose-600 dark:from-red-400 dark:to-rose-400'
-              } bg-clip-text text-transparent`}>
+              <h2 className={`text-3xl font-bold mb-3 bg-black border border-white/10 ${resultCardData.type === 'success'
+                ? 'from-green-600 to-emerald-600 dark:from-green-400 dark:to-emerald-400'
+                : 'from-red-600 to-rose-600 dark:from-red-400 dark:to-rose-400'
+                } bg-clip-text text-transparent`}>
                 {resultCardData.title}
               </h2>
 
               {/* Message */}
-              <p className={`text-lg mb-6 ${
-                resultCardData.type === 'success' 
-                  ? 'text-green-700 dark:text-green-200' 
-                  : 'text-red-700 dark:text-red-200'
-              }`}>
+              <p className={`text-lg mb-6 ${resultCardData.type === 'success'
+                ? 'text-green-700 dark:text-green-200'
+                : 'text-red-700 dark:text-red-200'
+                }`}>
                 {resultCardData.message}
               </p>
-              
+
               {/* Test Cases Card */}
-              <div className={`inline-flex items-center px-6 py-3 rounded-xl mb-6 ${
-                resultCardData.type === 'success' 
-                  ? 'bg-green-200/50 border border-green-300 text-green-800 dark:bg-green-800/30 dark:border-green-600 dark:text-green-200' 
-                  : 'bg-red-200/50 border border-red-300 text-red-800 dark:bg-red-800/30 dark:border-red-600 dark:text-red-200'
-              } backdrop-blur-sm`}>
-                <div className={`w-3 h-3 rounded-full mr-3 ${
-                  resultCardData.type === 'success' ? 'bg-green-500' : 'bg-red-500'
-                } animate-pulse`}></div>
+              <div className={`inline-flex items-center px-6 py-3 rounded-xl mb-6 ${resultCardData.type === 'success'
+                ? 'bg-green-200/50 border border-green-300 text-green-800 dark:bg-green-800/30 dark:border-green-600 dark:text-green-200'
+                : 'bg-red-200/50 border border-red-300 text-red-800 dark:bg-red-800/30 dark:border-red-600 dark:text-red-200'
+                } backdrop-blur-sm`}>
+                <div className={`w-3 h-3 rounded-full mr-3 ${resultCardData.type === 'success' ? 'bg-green-500' : 'bg-red-500'
+                  } animate-pulse`}></div>
                 <span className="font-semibold">
                   Test Cases: {resultCardData.testCases.passed}/{resultCardData.testCases.total} passed
                 </span>
@@ -2902,21 +2915,19 @@ const ProblemDetail: React.FC = () => {
               {(resultCardData.executionTime !== undefined || resultCardData.memory !== undefined) && (
                 <div className="flex justify-center space-x-4 mb-6">
                   {resultCardData.executionTime !== undefined && (
-                    <div className={`px-4 py-2 rounded-lg ${
-                      resultCardData.type === 'success' 
-                        ? 'bg-green-100 dark:bg-green-800/30 text-green-800 dark:text-green-200' 
-                        : 'bg-red-100 dark:bg-red-800/30 text-red-800 dark:text-red-200'
-                    }`}>
+                    <div className={`px-4 py-2 rounded-lg ${resultCardData.type === 'success'
+                      ? 'bg-green-100 dark:bg-green-800/30 text-green-800 dark:text-green-200'
+                      : 'bg-red-100 dark:bg-red-800/30 text-red-800 dark:text-red-200'
+                      }`}>
                       <div className="text-sm font-medium">Runtime</div>
                       <div className="text-lg font-bold">{resultCardData.executionTime}ms</div>
                     </div>
                   )}
                   {resultCardData.memory !== undefined && (
-                    <div className={`px-4 py-2 rounded-lg ${
-                      resultCardData.type === 'success' 
-                        ? 'bg-green-100 dark:bg-green-800/30 text-green-800 dark:text-green-200' 
-                        : 'bg-red-100 dark:bg-red-800/30 text-red-800 dark:text-red-200'
-                    }`}>
+                    <div className={`px-4 py-2 rounded-lg ${resultCardData.type === 'success'
+                      ? 'bg-green-100 dark:bg-green-800/30 text-green-800 dark:text-green-200'
+                      : 'bg-red-100 dark:bg-red-800/30 text-red-800 dark:text-red-200'
+                      }`}>
                       <div className="text-sm font-medium">Memory</div>
                       <div className="text-lg font-bold">{resultCardData.memory}MB</div>
                     </div>
@@ -2929,7 +2940,7 @@ const ProblemDetail: React.FC = () => {
                 <div className="mb-6 p-4 bg-black border border-white/10 dark:from-yellow-900/30 dark:to-amber-900/30 rounded-xl border border-yellow-300 dark:border-yellow-600">
                   <div className="flex items-center justify-center space-x-2">
                     <div className="w-8 h-8 bg-yellow-400 dark:bg-yellow-500 rounded-full flex items-center justify-center text-white text-lg font-bold">
-                      
+
                     </div>
                     <span className="text-xl font-bold text-yellow-800 dark:text-yellow-200">
                       +{resultCardData.coinsEarned} Coins Earned!

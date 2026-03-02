@@ -114,6 +114,14 @@ const gameSchema = new mongoose.Schema({
     enum: ['random', 'room', 'tournament'],
     required: true
   },
+  maxPlayers: {
+    type: Number,
+    default: 2
+  },
+  owner: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User'
+  },
   problem: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Problem',
@@ -158,6 +166,8 @@ const gameSchema = new mongoose.Schema({
     submissionTime: Date,
     runtime: Number,
     memory: Number,
+    accuracy: { type: Number, default: 0 },
+    rank: { type: Number, default: 0 },
     ratingBefore: Number,
     ratingAfter: Number,
     verdict: {

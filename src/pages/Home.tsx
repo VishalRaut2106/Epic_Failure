@@ -7,7 +7,6 @@ import { useAuth } from "../contexts/AuthContext"
 import { useTheme } from "../contexts/ThemeContext"
 import MarqueeLogos from "../pages/MarqueeLogos"
 import StarsBackground from "../components/StarsBackground"
-import { showError } from '../utils/toast';
 // Utility to detect mobile device
 function isMobile() {
   if (typeof window === 'undefined') return false;
@@ -26,19 +25,11 @@ import {
   Star,
   Zap,
   Target,
-  Github,
-  Linkedin,
-  Mail,
-  MapPin,
-  Phone,
   Rocket,
   Brain,
   Building2,
-  Gift,
-  Award,
 } from "lucide-react"
-import { GoMail } from "react-icons/go"
-import { API_URL, SOCKET_URL } from "../config/api"
+import { API_URL } from "../config/api"
 
 interface Announcement {
   _id: string
@@ -111,31 +102,11 @@ export interface ExploreCard {
   filter: string;
 }
 
-interface PlatformStats {
-  totalUsers: number
-  totalProblems: number
-  totalSubmissions: number
-  activeGames: number
-  averageRating: number
-  topRatedUser?: {
-    username: string
-    rating: number
-  }
-}
 
-interface RecentActivity {
-  type: "submission" | "game" | "achievement"
-  user: string
-  description: string
-  timestamp: string
-}
 
-interface LeaderboardEntry {
-  username: string
-  rating: number
-  gamesPlayed: number
-  winRate: number
-}
+
+
+
 
 interface UserCoins {
   coins: number
@@ -150,30 +121,7 @@ const tips = [
   "Tip 5: Focus on time and space optimization."
 ];
 
-function LoadingCard() {
-  const [tipIndex, setTipIndex] = useState(0);
 
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setTipIndex((prev) => (prev + 1) % tips.length);
-    }, 2000);
-    return () => clearInterval(interval);
-  }, []);
-
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-white dark:bg-black px-4">
-      <div className="text-center">
-        <div className="relative inline-block mb-6">
-          <div className="animate-spin rounded-full h-32 w-32 border-4 border-t-transparent border-orange-600 mx-auto"></div>
-          <Trophy className="text-orange-600 absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2" size={40} />
-        </div>
-        <h2 className="text-xl font-semibold text-gray-700 dark:text-gray-200 mb-2">Loading <span className="text-orange-600">Innovision</span>...</h2>
-        <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">This will take 15 seconds</p>
-        <p className="italic text-sm text-gray-600 dark:text-gray-300 transition-all duration-500">{tips[tipIndex]}</p>
-      </div>
-    </div>
-  );
-}
 
 const Home: React.FC = () => {
   const { user, loading: authLoading } = useAuth()
@@ -186,18 +134,9 @@ const Home: React.FC = () => {
   const [companyStats, setCompanyStats] = useState<CompanyStats[]>([])
   const [statsLoading, setStatsLoading] = useState(true)
   const [userCoins, setUserCoins] = useState<UserCoins>({ coins: 0, totalEarned: 0 })
-  const [stats, setStats] = useState<PlatformStats>({
-    totalUsers: 0,
-    totalProblems: 0,
-    totalSubmissions: 0,
-    activeGames: 0,
-    averageRating: 1200,
-  })
-  const [recentActivity, setRecentActivity] = useState<RecentActivity[]>([])
-  const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([])
-  const [error, setError] = useState<string | null>(null)
+
   const [dynamicText, setDynamicText] = useState("P");
-   const [tipIndex, setTipIndex] = useState(0);
+  const [tipIndex, setTipIndex] = useState(0);
   // console.log(" Home component rendered")
 
   const carouselItems = [
@@ -207,8 +146,8 @@ const Home: React.FC = () => {
       image: "https://images.pexels.com/photos/574071/pexels-photo-574071.jpeg?auto=compress&cs=tinysrgb&w=800",
       features: ["2000+ Problems", "Multiple Languages", "Real-time Testing"],
       gradient: isDark
-      ? "from-transparent via-transparent to-transparent"
-      : "from-blue-500/20 via-indigo-500/20 to-purple-500/20",
+        ? "from-transparent via-transparent to-transparent"
+        : "from-blue-500/20 via-indigo-500/20 to-purple-500/20",
     },
     {
       title: "Compete Globally",
@@ -216,8 +155,8 @@ const Home: React.FC = () => {
       image: "https://images.pexels.com/photos/3184418/pexels-photo-3184418.jpeg?auto=compress&cs=tinysrgb&w=800",
       features: ["Weekly Contests", "Global Rankings", "ELO Rating System"],
       gradient: isDark
-  ? "from-transparent via-transparent to-transparent"
-  : "from-blue-500/20 via-indigo-500/20 to-purple-500/20",
+        ? "from-transparent via-transparent to-transparent"
+        : "from-blue-500/20 via-indigo-500/20 to-purple-500/20",
     },
     {
       title: "Play Games Like chess.com",
@@ -225,8 +164,8 @@ const Home: React.FC = () => {
       image: "https://images.pexels.com/photos/3861969/pexels-photo-3861969.jpeg?auto=compress&cs=tinysrgb&w=800",
       features: ["Live Battles", "Anti-cheat", "Rating System"],
       gradient: isDark
-  ? "from-transparent via-transparent to-transparent"
-  : "from-blue-500/20 via-indigo-500/20 to-purple-500/20",
+        ? "from-transparent via-transparent to-transparent"
+        : "from-blue-500/20 via-indigo-500/20 to-purple-500/20",
     },
     {
       title: "AI Interview Practice",
@@ -234,8 +173,8 @@ const Home: React.FC = () => {
       image: "https://www.theladders.com/wp-content/uploads/interview-190927.jpg",
       features: ["AI Questions", "Voice Interaction", "Real-time Feedback"],
       gradient: isDark
-  ? "from-transparent via-transparent to-transparent"
-  : "from-blue-500/20 via-indigo-500/20 to-purple-500/20",
+        ? "from-transparent via-transparent to-transparent"
+        : "from-blue-500/20 via-indigo-500/20 to-purple-500/20",
     },
   ]
 
@@ -246,7 +185,7 @@ const Home: React.FC = () => {
     fetchData()
     fetchTopicStats()
     fetchCompanyStats()
-    fetchPlatformData()
+
     if (user) {
       fetchUserCoins()
     }
@@ -264,8 +203,8 @@ const Home: React.FC = () => {
   useEffect(() => {
     const fullText = "Programming";
     let i = 1;
-    let timeout: NodeJS.Timeout;
-    let interval: NodeJS.Timeout;
+    let timeout: ReturnType<typeof setTimeout>;
+    let interval: ReturnType<typeof setInterval>;
 
     const startTyping = () => {
       interval = setInterval(() => {
@@ -315,59 +254,7 @@ const Home: React.FC = () => {
     }
   }
 
-  const fetchPlatformData = async () => {
-    try {
-      console.log(" Fetching platform statistics...")
-      setError(null)
 
-      // FALLBACK: Use realistic values since we don't have these endpoints yet
-      console.log("️ Using realistic fallback data")
-
-      setStats({
-        totalUsers: 12847,
-        totalProblems: 2156,
-        totalSubmissions: 1847392,
-        activeGames: 23,
-        averageRating: 1342,
-        topRatedUser: {
-          username: "CodeMaster",
-          rating: 2847,
-        },
-      })
-
-      setRecentActivity([
-        {
-          type: "submission",
-          user: "Alice_Dev",
-          description: 'solved "Two Sum" problem',
-          timestamp: new Date(Date.now() - 180000).toISOString(),
-        },
-        {
-          type: "game",
-          user: "Bob_Coder",
-          description: "won a game against Charlie_Pro",
-          timestamp: new Date(Date.now() - 420000).toISOString(),
-        },
-        {
-          type: "achievement",
-          user: "Diana_Tech",
-          description: "earned 'Problem Solver' badge",
-          timestamp: new Date(Date.now() - 720000).toISOString(),
-        },
-      ])
-
-      setLeaderboard([
-        { username: "CodeMaster", rating: 2847, gamesPlayed: 156, winRate: 84 },
-        { username: "AlgoExpert", rating: 2634, gamesPlayed: 143, winRate: 79 },
-        { username: "DevNinja", rating: 2521, gamesPlayed: 198, winRate: 73 },
-        { username: "TechGuru", rating: 2387, gamesPlayed: 167, winRate: 71 },
-        { username: "CodeWarrior", rating: 2298, gamesPlayed: 134, winRate: 68 },
-      ])
-    } catch (error) {
-      console.error(" Error fetching platform data:", error)
-      setError("Unable to load latest statistics.")
-    }
-  }
 
   const fetchData = async () => {
     console.log(" Fetching home page data...")
@@ -396,50 +283,50 @@ const Home: React.FC = () => {
     console.log(" Fetching topic statistics...")
     try {
       const response = await axios.get(`${API_URL}/problems/topic-stats`)
-    if (!response.data) {
-      throw new Error('No data received from server');
-    }
-    
-    // console.log(" Raw topic stats:", response.data);
-    // setTopicStats(response.data);
-    // console.log(" Topic stats fetched:", response.data.length, "topics")
-    // Map the raw topics to their display names
-    const mappedStats = response.data.map((stat: TopicStats) => ({
-      ...stat,
-      count: Number(stat.count),
-      avgAcceptanceRate: Number(stat.avgAcceptanceRate),
-      easyCount: Number(stat.easyCount),
-      mediumCount: Number(stat.mediumCount),
-      hardCount: Number(stat.hardCount)
-    }));
+      if (!response.data) {
+        throw new Error('No data received from server');
+      }
 
-    console.log(" Mapped topic stats:", mappedStats);
-    setTopicStats(mappedStats);
+      // console.log(" Raw topic stats:", response.data);
+      // setTopicStats(response.data);
+      // console.log(" Topic stats fetched:", response.data.length, "topics")
+      // Map the raw topics to their display names
+      const mappedStats = response.data.map((stat: TopicStats) => ({
+        ...stat,
+        count: Number(stat.count),
+        avgAcceptanceRate: Number(stat.avgAcceptanceRate),
+        easyCount: Number(stat.easyCount),
+        mediumCount: Number(stat.mediumCount),
+        hardCount: Number(stat.hardCount)
+      }));
+
+      console.log(" Mapped topic stats:", mappedStats);
+      setTopicStats(mappedStats);
     } catch (error) {
       console.error(" Error fetching topic stats:", error)
       // Fallback data
       if (typeof window !== 'undefined') {
-      setTopicStats([
-        { topic: "Array", count: 245, avgAcceptanceRate: 52.3, easyCount: 89, mediumCount: 124, hardCount: 32 },
-        {
-          topic: "Dynamic Programming",
-          count: 187,
-          avgAcceptanceRate: 34.7,
-          easyCount: 23,
-          mediumCount: 98,
-          hardCount: 66,
-        },
-        { topic: "Tree", count: 156, avgAcceptanceRate: 41.2, easyCount: 45, mediumCount: 78, hardCount: 33 },
-        { topic: "Graph", count: 134, avgAcceptanceRate: 38.9, easyCount: 34, mediumCount: 67, hardCount: 33 },
-        { topic: "String", count: 198, avgAcceptanceRate: 48.6, easyCount: 78, mediumCount: 89, hardCount: 31 },
-        { topic: "Hash Table", count: 167, avgAcceptanceRate: 55.1, easyCount: 67, mediumCount: 78, hardCount: 22 },
-        { topic: "Two Pointers", count: 89, avgAcceptanceRate: 58.3, easyCount: 34, mediumCount: 45, hardCount: 10 },
-        { topic: "Binary Search", count: 76, avgAcceptanceRate: 42.7, easyCount: 23, mediumCount: 34, hardCount: 19 },
-      ])
-    }
-    else{
-      setTopicStats([]) // Empty array in production
-    }
+        setTopicStats([
+          { topic: "Array", count: 245, avgAcceptanceRate: 52.3, easyCount: 89, mediumCount: 124, hardCount: 32 },
+          {
+            topic: "Dynamic Programming",
+            count: 187,
+            avgAcceptanceRate: 34.7,
+            easyCount: 23,
+            mediumCount: 98,
+            hardCount: 66,
+          },
+          { topic: "Tree", count: 156, avgAcceptanceRate: 41.2, easyCount: 45, mediumCount: 78, hardCount: 33 },
+          { topic: "Graph", count: 134, avgAcceptanceRate: 38.9, easyCount: 34, mediumCount: 67, hardCount: 33 },
+          { topic: "String", count: 198, avgAcceptanceRate: 48.6, easyCount: 78, mediumCount: 89, hardCount: 31 },
+          { topic: "Hash Table", count: 167, avgAcceptanceRate: 55.1, easyCount: 67, mediumCount: 78, hardCount: 22 },
+          { topic: "Two Pointers", count: 89, avgAcceptanceRate: 58.3, easyCount: 34, mediumCount: 45, hardCount: 10 },
+          { topic: "Binary Search", count: 76, avgAcceptanceRate: 42.7, easyCount: 23, mediumCount: 34, hardCount: 19 },
+        ])
+      }
+      else {
+        setTopicStats([]) // Empty array in production
+      }
     }
   }
 
@@ -547,11 +434,11 @@ const Home: React.FC = () => {
 
   const getExploreCards = (): ExploreCard[] => {
     const topicMap = topicStats.reduce((acc, topic) => {
-    acc[topic.topic.toLowerCase()] = topic;
-    return acc;
-  }, {} as Record<string, TopicStats>);
+      acc[topic.topic.toLowerCase()] = topic;
+      return acc;
+    }, {} as Record<string, TopicStats>);
 
-  const cards = [
+    const cards = [
       {
         title: "Array",
         description: "Master array manipulation and algorithms",
@@ -618,9 +505,9 @@ const Home: React.FC = () => {
     ]
 
     console.log('️ Topic Map:', topicMap);
-  console.log(' Explore Cards:', cards);
+    console.log(' Explore Cards:', cards);
 
-  return cards;
+    return cards;
   }
 
   const getCompanies = () => {
@@ -767,7 +654,7 @@ const Home: React.FC = () => {
     },
     {
       label: "Total Submissions",
-      value: user ? `${user.stats?.totalSubmissions + user.stats?.correctSubmissions || 0} submissions` : "Start Now",
+      value: user ? `${((user.stats as any)?.totalSubmissions || 0) + ((user.stats as any)?.correctSubmissions || 0)} submissions` : "Start Now",
       icon: <Star className="h-5 w-5" />,
       color: "from-purple-500 to-pink-500",
     },
@@ -779,21 +666,21 @@ const Home: React.FC = () => {
 
   // Show loading spinner only if we're in the initial loading state and don't know auth status yet
   const isInitialLoading = authLoading && user === null && !localStorage.getItem('token');
-  
+
   if (isInitialLoading) {
-  return(
-    <div className="min-h-screen flex items-center justify-center bg-white dark:bg-black px-4">
-      <div className="text-center">
-        <div className="relative inline-block mb-6">
-          <div className="animate-spin rounded-full h-32 w-32 border-4 border-t-transparent border-orange-600 mx-auto"></div>
-          <Trophy className="text-orange-600 absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2" size={40} />
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-white dark:bg-black px-4">
+        <div className="text-center">
+          <div className="relative inline-block mb-6">
+            <div className="animate-spin rounded-full h-32 w-32 border-4 border-t-transparent border-orange-600 mx-auto"></div>
+            <Trophy className="text-orange-600 absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2" size={40} />
+          </div>
+          <h2 className="text-xl font-semibold text-gray-700 dark:text-gray-200 mb-2">Loading <span className="text-orange-600">Innovision</span>...</h2>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">This will take 15 seconds</p>
+          <p className="italic text-sm text-gray-600 dark:text-gray-300 transition-all duration-500">{tips[tipIndex]}</p>
         </div>
-        <h2 className="text-xl font-semibold text-gray-700 dark:text-gray-200 mb-2">Loading <span className="text-orange-600">Innovision</span>...</h2>
-        <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">This will take 15 seconds</p>
-        <p className="italic text-sm text-gray-600 dark:text-gray-300 transition-all duration-500">{tips[tipIndex]}</p>
       </div>
-    </div>
-  );
+    );
   }
 
   // Responsive logic for gap and text
@@ -811,11 +698,10 @@ const Home: React.FC = () => {
 
   return (
     <div
-      className={`h-screen overflow-y-auto transition-colors duration-300 relative ${
-        isDark
-          ? "bg-black border border-white/10"
-          : "bg-white"
-      }`}
+      className={`h-screen overflow-y-auto transition-colors duration-300 relative ${isDark
+        ? "bg-black border border-white/10"
+        : "bg-white"
+        }`}
       style={{ overscrollBehavior: 'none' }}
     >
       {/* Beautiful Falling White Balls Animation for Dark Mode */}
@@ -1039,12 +925,12 @@ const Home: React.FC = () => {
               animation: magnetic-pull 0.6s ease-in-out;
             }
           `}</style>
-          
+
           <div className="fixed inset-0 pointer-events-none overflow-hidden z-0" style={{ transform: 'translateZ(0)', willChange: 'transform' }}>
             {/* Morphing Background Blobs */}
             <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-black border border-white/10 morphing-blob"></div>
             <div className="absolute bottom-1/4 right-1/4 w-48 h-48 bg-black border border-white/10 morphing-blob" style={{ animationDelay: '4s' }}></div>
-            
+
             {/* Orbiting Elements */}
             <div className="absolute top-1/2 left-1/2 w-2 h-2">
               <div className="orbit-element absolute w-1 h-1 bg-white/20 rounded-full"></div>
@@ -1052,7 +938,7 @@ const Home: React.FC = () => {
             <div className="absolute top-1/3 left-1/3 w-3 h-3">
               <div className="orbit-element absolute w-1.5 h-1.5 bg-white/15 rounded-full" style={{ animationDelay: '10s', animationDuration: '30s' }}></div>
             </div>
-            
+
             {/* Sparkle Particles */}
             {Array.from({ length: 15 }).map((_, i) => (
               <div
@@ -1066,7 +952,7 @@ const Home: React.FC = () => {
                 }}
               />
             ))}
-            
+
             {/* Floating Particle System */}
             {Array.from({ length: 25 }).map((_, i) => (
               <div
@@ -1093,7 +979,7 @@ const Home: React.FC = () => {
                 }}
               />
             ))}
-            
+
             {/* Medium Falling Balls */}
             {Array.from({ length: 12 }).map((_, i) => (
               <div
@@ -1106,7 +992,7 @@ const Home: React.FC = () => {
                 }}
               />
             ))}
-            
+
             {/* Small Falling Balls */}
             {Array.from({ length: 20 }).map((_, i) => (
               <div
@@ -1119,7 +1005,7 @@ const Home: React.FC = () => {
                 }}
               />
             ))}
-            
+
             {/* Floating Ambient Balls */}
             {Array.from({ length: 6 }).map((_, i) => (
               <div
@@ -1277,18 +1163,18 @@ const Home: React.FC = () => {
               animation: light-border-dance 4s ease-in-out infinite;
             }
           `}</style>
-          
+
           <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
             {/* Light Mode Morphing Blobs */}
             <div className="absolute top-1/5 left-1/5 w-72 h-72 bg-black border border-white/10 light-morph rounded-full blur-2xl"></div>
             <div className="absolute bottom-1/5 right-1/5 w-56 h-56 bg-black border border-white/10 light-morph rounded-full blur-2xl" style={{ animationDelay: '5s' }}></div>
             <div className="absolute top-1/2 left-1/2 w-40 h-40 bg-black border border-white/10 light-morph rounded-full blur-xl" style={{ animationDelay: '2.5s' }}></div>
-            
+
             {/* Additional Background Blobs */}
             <div className="absolute top-1/4 right-1/3 w-64 h-64 bg-black border border-white/10 light-morph rounded-full blur-2xl" style={{ animationDelay: '7s' }}></div>
             <div className="absolute bottom-1/3 left-1/4 w-48 h-48 bg-black border border-white/10 light-morph rounded-full blur-xl" style={{ animationDelay: '3.5s' }}></div>
             <div className="absolute top-3/4 right-1/4 w-32 h-32 bg-black border border-white/10 light-morph rounded-full blur-lg" style={{ animationDelay: '6s' }}></div>
-            
+
             {/* Orbiting Colored Elements */}
             <div className="absolute top-1/3 left-1/2 w-3 h-3">
               <div className="light-orbit absolute w-2 h-2 bg-black border border-white/10 rounded-full shadow-lg"></div>
@@ -1299,18 +1185,17 @@ const Home: React.FC = () => {
             <div className="absolute top-1/6 right-1/4 w-3 h-3">
               <div className="light-orbit absolute w-1.5 h-1.5 bg-black border border-white/10 rounded-full shadow-lg" style={{ animationDelay: '8s', animationDuration: '20s' }}></div>
             </div>
-            
+
             {/* Colorful Sparkle Particles */}
             {Array.from({ length: 20 }).map((_, i) => (
               <div
                 key={`light-sparkle-${i}`}
-                className={`light-sparkle absolute w-1.5 h-1.5 rounded-full ${
-                  i % 6 === 0 ? 'bg-blue-400/60' :
+                className={`light-sparkle absolute w-1.5 h-1.5 rounded-full ${i % 6 === 0 ? 'bg-blue-400/60' :
                   i % 6 === 1 ? 'bg-purple-400/60' :
-                  i % 6 === 2 ? 'bg-pink-400/60' :
-                  i % 6 === 3 ? 'bg-green-400/60' :
-                  i % 6 === 4 ? 'bg-yellow-400/60' : 'bg-cyan-400/60'
-                }`}
+                    i % 6 === 2 ? 'bg-pink-400/60' :
+                      i % 6 === 3 ? 'bg-green-400/60' :
+                        i % 6 === 4 ? 'bg-yellow-400/60' : 'bg-cyan-400/60'
+                  }`}
                 style={{
                   left: `${Math.random() * 100}%`,
                   top: `${Math.random() * 100}%`,
@@ -1319,18 +1204,17 @@ const Home: React.FC = () => {
                 }}
               />
             ))}
-            
+
             {/* Gentle Rising Particles */}
             {Array.from({ length: 25 }).map((_, i) => (
               <div
                 key={`gentle-rise-${i}`}
-                className={`gentle-rise absolute w-1 h-1 rounded-full ${
-                  i % 6 === 0 ? 'bg-blue-300/50' :
+                className={`gentle-rise absolute w-1 h-1 rounded-full ${i % 6 === 0 ? 'bg-blue-300/50' :
                   i % 6 === 1 ? 'bg-purple-300/50' :
-                  i % 6 === 2 ? 'bg-pink-300/50' :
-                  i % 6 === 3 ? 'bg-green-300/50' :
-                  i % 6 === 4 ? 'bg-yellow-300/50' : 'bg-cyan-300/50'
-                }`}
+                    i % 6 === 2 ? 'bg-pink-300/50' :
+                      i % 6 === 3 ? 'bg-green-300/50' :
+                        i % 6 === 4 ? 'bg-yellow-300/50' : 'bg-cyan-300/50'
+                  }`}
                 style={{
                   left: `${Math.random() * 100}%`,
                   bottom: '-10px',
@@ -1344,12 +1228,11 @@ const Home: React.FC = () => {
             {Array.from({ length: 8 }).map((_, i) => (
               <div
                 key={`light-large-${i}`}
-                className={`light-floating absolute w-4 h-4 rounded-full blur-sm ${
-                  i % 4 === 0 ? 'bg-black border border-white/10' :
+                className={`light-floating absolute w-4 h-4 rounded-full blur-sm ${i % 4 === 0 ? 'bg-black border border-white/10' :
                   i % 4 === 1 ? 'bg-black border border-white/10' :
-                  i % 4 === 2 ? 'bg-black border border-white/10' :
-                  'bg-black border border-white/10'
-                }`}
+                    i % 4 === 2 ? 'bg-black border border-white/10' :
+                      'bg-black border border-white/10'
+                  }`}
                 style={{
                   left: `${Math.random() * 100}%`,
                   top: `${Math.random() * 100}%`,
@@ -1358,17 +1241,16 @@ const Home: React.FC = () => {
                 }}
               />
             ))}
-            
+
             {/* Medium Floating Elements */}
             {Array.from({ length: 15 }).map((_, i) => (
               <div
                 key={`light-medium-${i}`}
-                className={`light-floating absolute w-2.5 h-2.5 rounded-full blur-sm ${
-                  i % 5 === 0 ? 'bg-blue-300/25' :
+                className={`light-floating absolute w-2.5 h-2.5 rounded-full blur-sm ${i % 5 === 0 ? 'bg-blue-300/25' :
                   i % 5 === 1 ? 'bg-purple-300/25' :
-                  i % 5 === 2 ? 'bg-pink-300/25' :
-                  i % 5 === 3 ? 'bg-green-300/25' : 'bg-yellow-300/25'
-                }`}
+                    i % 5 === 2 ? 'bg-pink-300/25' :
+                      i % 5 === 3 ? 'bg-green-300/25' : 'bg-yellow-300/25'
+                  }`}
                 style={{
                   left: `${Math.random() * 100}%`,
                   top: `${Math.random() * 100}%`,
@@ -1377,7 +1259,7 @@ const Home: React.FC = () => {
                 }}
               />
             ))}
-            
+
             {/* Color Shifting Background Elements */}
             <div className="absolute top-0 right-0 w-96 h-96 color-shift rounded-full blur-3xl opacity-30"></div>
             <div className="absolute bottom-0 left-0 w-80 h-80 color-shift rounded-full blur-3xl opacity-25" style={{ animationDelay: '4s' }}></div>
@@ -1386,7 +1268,7 @@ const Home: React.FC = () => {
           </div>
         </>
       )}
-      
+
       {/* Hero Section with Enhanced Carousel */}
       {/* Hero Section with Enhanced Carousel */}
       <div className="relative overflow-hidden min-h-screen">
@@ -1398,21 +1280,20 @@ const Home: React.FC = () => {
             <div className={isDark ? "absolute inset-0 bg-black" : "absolute inset-0 bg-white"}></div>
           </>
         )}
-      <div className="absolute inset-0 bg-black border border-white/10"></div>
+        <div className="absolute inset-0 bg-black border border-white/10"></div>
         {/* Enhanced floating elements for both modes */}
         <div className="absolute inset-0 overflow-hidden">
           {Array.from({ length: 20 }).map((_, i) => (
             <div
               key={`float-${i}`}
-              className={`absolute w-2 h-2 rounded-full ${
-                isDark 
-                  ? (i % 4 === 0 ? 'bg-blue-400/20' :
-                     i % 4 === 1 ? 'bg-indigo-400/20' :
-                     i % 4 === 2 ? 'bg-purple-400/20' : 'bg-pink-400/20')
-                  : (i % 4 === 0 ? 'bg-blue-500/15' :
-                     i % 4 === 1 ? 'bg-indigo-500/15' :
-                     i % 4 === 2 ? 'bg-purple-500/15' : 'bg-pink-500/15')
-              } light-floating`}
+              className={`absolute w-2 h-2 rounded-full ${isDark
+                ? (i % 4 === 0 ? 'bg-blue-400/20' :
+                  i % 4 === 1 ? 'bg-indigo-400/20' :
+                    i % 4 === 2 ? 'bg-purple-400/20' : 'bg-pink-400/20')
+                : (i % 4 === 0 ? 'bg-blue-500/15' :
+                  i % 4 === 1 ? 'bg-indigo-500/15' :
+                    i % 4 === 2 ? 'bg-purple-500/15' : 'bg-pink-500/15')
+                } light-floating`}
               style={{
                 left: `${Math.random() * 100}%`,
                 top: `${Math.random() * 100}%`,
@@ -1425,11 +1306,10 @@ const Home: React.FC = () => {
           {Array.from({ length: 8 }).map((_, i) => (
             <div
               key={`orb-${i}`}
-              className={`absolute rounded-full ${
-                isDark
-                  ? 'bg-black border border-white/10'
-                  : 'bg-black border border-white/10'
-              } blur-xl light-floating`}
+              className={`absolute rounded-full ${isDark
+                ? 'bg-black border border-white/10'
+                : 'bg-black border border-white/10'
+                } blur-xl light-floating`}
               style={{
                 width: `${60 + Math.random() * 40}px`,
                 height: `${60 + Math.random() * 40}px`,
@@ -1453,7 +1333,7 @@ const Home: React.FC = () => {
           <div className="absolute bottom-1/4 right-1/3 w-24 h-24 bg-black border border-white/10 rounded-full blur-2xl floating-ball" style={{ animationDelay: '2s' }}></div>
         </div>
 
-  <div className="relative max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-12 pb-0 pt-0 sm:pt-6 md:pt-0">
+        <div className="relative max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-12 pb-0 pt-0 sm:pt-6 md:pt-0">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center h-screen">
             {/* Left Content */}
             <div className="z-10 space-y-8 card-animate-in">
@@ -1491,7 +1371,7 @@ const Home: React.FC = () => {
                     <Rocket className="mr-2 h-5 w-5 group-hover:animate-bounce" />
                     Start Your Journey
                     <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform duration-300" />
-                    
+
                     {/* Button glow effect */}
                     <div className={`absolute inset-0 rounded-2xl ${isDark ? 'bg-black border border-white/10' : 'bg-black border border-white/10'} opacity-0 group-hover:opacity-30 blur-xl transition-opacity duration-500`}></div>
                   </Link>
@@ -1501,7 +1381,7 @@ const Home: React.FC = () => {
                   >
                     <Play className="mr-2 h-5 w-5 group-hover:scale-110 transition-transform duration-300" />
                     Explore Problems
-                    
+
                     {/* Border glow effect */}
                     <div className={`absolute inset-0 rounded-2xl ${isDark ? 'border-2 border-white/70' : 'border-2 border-gray-900/70'} opacity-0 group-hover:opacity-100 blur-sm transition-opacity duration-300`}></div>
                   </Link>
@@ -1515,7 +1395,7 @@ const Home: React.FC = () => {
                     <Brain className="mr-2 h-5 w-5 group-hover:animate-pulse" />
                     Continue Learning
                     <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform duration-300" />
-                    
+
                     {/* Button glow effect */}
                     <div className={`absolute inset-0 rounded-2xl ${isDark ? 'bg-black border border-white/10' : 'bg-black border border-white/10'} opacity-0 group-hover:opacity-30 blur-xl transition-opacity duration-500`}></div>
                   </Link>
@@ -1525,7 +1405,7 @@ const Home: React.FC = () => {
                   >
                     <Trophy className="mr-2 h-5 w-5 group-hover:rotate-12 transition-transform duration-300" />
                     Join Contest
-                    
+
                     {/* Border glow effect */}
                     <div className={`absolute inset-0 rounded-2xl ${isDark ? 'border-2 border-white/70' : 'border-2 border-gray-900/70'} opacity-0 group-hover:opacity-100 blur-sm transition-opacity duration-300`}></div>
                   </Link>
@@ -1534,129 +1414,122 @@ const Home: React.FC = () => {
             </div>
 
             {/* Right Carousel */}
-              {/* Right Carousel: Only show on devices >= 768px */}
-              <div className="relative card-animate-in hidden md:block" style={{ animationDelay: '0.15s' }}>
-                <div className="relative h-96 rounded-3xl overflow-hidden shadow-2xl backdrop-blur-sm border border-white/20">
-                  {carouselItems.map((item, index) => (
+            {/* Right Carousel: Only show on devices >= 768px */}
+            <div className="relative card-animate-in hidden md:block" style={{ animationDelay: '0.15s' }}>
+              <div className="relative h-96 rounded-3xl overflow-hidden shadow-2xl backdrop-blur-sm border border-white/20">
+                {carouselItems.map((item, index) => (
+                  <div
+                    key={index}
+                    className={`absolute inset-0 transition-all duration-700 ease-in-out ${index === currentSlide ? "opacity-100 scale-100" : "opacity-0 scale-95"
+                      }`}
+                  >
+                    <div className="relative h-full">
+                      <img
+                        src={item.image || "/placeholder.svg"}
+                        alt={item.title}
+                        className="w-full h-full object-cover"
+                      />
+                      <div className="absolute inset-0 bg-black border border-white/10 gradient-animate"></div>
+                      <div className="absolute bottom-0 left-0 right-0 p-8 text-white">
+                        <h3 className="text-3xl font-bold mb-3 text-red-180 text-glow-effect">
+                          {item.title}
+                        </h3>
+                        <p className="text-white/90 mb-4 text-lg leading-relaxed">{item.description}</p>
+                        <div className="flex flex-wrap gap-3">
+                          {item.features.map((feature, idx) => (
+                            <span
+                              key={idx}
+                              className="px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full text-sm font-medium border border-white/30 hover:scale-105 transition-transform duration-300"
+                            >
+                              {feature}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Enhanced Carousel Indicators */}
+              <div className="flex justify-center mt-6 space-x-3">
+                {carouselItems.map((_, index) => (
+                  <button
+                    key={index}
+                    onClick={() => setCurrentSlide(index)}
+                    className={`transition-all duration-300 rounded-full ${index === currentSlide ? "w-8 h-3 bg-white shadow-lg" : "w-3 h-3 bg-white/50 hover:bg-white/70"
+                      }`}
+                  />
+                ))}
+              </div>
+
+              {/* Enhanced Quick Stats */}
+              <div className="mt-8">
+                <div className="grid grid-cols-2 gap-4">
+                  {quickStats.map((stat, index) => (
                     <div
                       key={index}
-                      className={`absolute inset-0 transition-all duration-700 ease-in-out ${
-                        index === currentSlide ? "opacity-100 scale-100" : "opacity-0 scale-95"
-                      }`}
+                      className={`group relative overflow-hidden ${isDark
+                        ? "bg-white/10 hover:bg-white/20"
+                        : "bg-white/80 hover:bg-white shadow-lg hover:shadow-xl border border-gray-200/50 hover:border-gray-300"
+                        } backdrop-blur-md rounded-2xl p-6 transition-all duration-300 hover:scale-105`}
                     >
-                      <div className="relative h-full">
-                        <img
-                          src={item.image || "/placeholder.svg"}
-                          alt={item.title}
-                          className="w-full h-full object-cover"
-                        />
-                        <div className="absolute inset-0 bg-black border border-white/10 gradient-animate"></div>
-                        <div className="absolute bottom-0 left-0 right-0 p-8 text-white">
-                          <h3 className="text-3xl font-bold mb-3 text-red-180 text-glow-effect">
-                            {item.title}
-                          </h3>
-                          <p className="text-white/90 mb-4 text-lg leading-relaxed">{item.description}</p>
-                          <div className="flex flex-wrap gap-3">
-                            {item.features.map((feature, idx) => (
-                              <span
-                                key={idx}
-                                className="px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full text-sm font-medium border border-white/30 hover:scale-105 transition-transform duration-300"
-                              >
-                                {feature}
-                              </span>
-                            ))}
+                      <div
+                        className={`absolute inset-0 bg-black border border-white/10 ${stat.color} opacity-0 group-hover:opacity-20 transition-opacity duration-300`}
+                      ></div>
+                      <div className="relative">
+                        <div className={`flex items-center mb-3 ${isDark ? "text-white" : "text-gray-800"}`}>
+                          <div className={`p-2 ${isDark ? "bg-white/20" : "bg-white/80"
+                            } rounded-lg mr-3 group-hover:scale-110 transition-transform duration-300`}>
+                            {stat.icon}
                           </div>
+                          <span className={`text-sm font-medium ${isDark ? "text-white/90" : "text-gray-700"}`}>{stat.label}</span>
+                        </div>
+                        <div className={`text-2xl font-bold ${isDark ? "text-white" : "text-gray-900"} group-hover:scale-105 transition-transform duration-300`}>
+                          {stat.value}
                         </div>
                       </div>
                     </div>
                   ))}
                 </div>
-
-                {/* Enhanced Carousel Indicators */}
-                <div className="flex justify-center mt-6 space-x-3">
-                  {carouselItems.map((_, index) => (
-                    <button
-                      key={index}
-                      onClick={() => setCurrentSlide(index)}
-                      className={`transition-all duration-300 rounded-full ${
-                        index === currentSlide ? "w-8 h-3 bg-white shadow-lg" : "w-3 h-3 bg-white/50 hover:bg-white/70"
-                      }`}
-                    />
-                  ))}
-                </div>
-
-                {/* Enhanced Quick Stats */}
-                <div className="mt-8">
-                  <div className="grid grid-cols-2 gap-4">
-                    {quickStats.map((stat, index) => (
-                      <div
-                        key={index}
-                        className={`group relative overflow-hidden ${
-                          isDark 
-                            ? "bg-white/10 hover:bg-white/20" 
-                            : "bg-white/80 hover:bg-white shadow-lg hover:shadow-xl border border-gray-200/50 hover:border-gray-300"
-                        } backdrop-blur-md rounded-2xl p-6 transition-all duration-300 hover:scale-105`}
-                      >
-                        <div
-                          className={`absolute inset-0 bg-black border border-white/10 ${stat.color} opacity-0 group-hover:opacity-20 transition-opacity duration-300`}
-                        ></div>
-                        <div className="relative">
-                          <div className={`flex items-center mb-3 ${isDark ? "text-white" : "text-gray-800"}`}>
-                            <div className={`p-2 ${
-                              isDark ? "bg-white/20" : "bg-white/80"
-                            } rounded-lg mr-3 group-hover:scale-110 transition-transform duration-300`}>
-                              {stat.icon}
-                            </div>
-                            <span className={`text-sm font-medium ${isDark ? "text-white/90" : "text-gray-700"}`}>{stat.label}</span>
-                          </div>
-                          <div className={`text-2xl font-bold ${isDark ? "text-white" : "text-gray-900"} group-hover:scale-105 transition-transform duration-300`}>
-                            {stat.value}
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
               </div>
+            </div>
           </div>
         </div>
       </div>
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-          {/* Enhanced Explore Section */}
-          <div className="mb-20">
-            <div className="text-center mb-12">
-              <h2 className={`text-4xl md:text-5xl font-bold mb-4 ${isDark ? "text-white" : "text-gray-900"}`}>
-                Master Every
-                <span className={`bg-black border border-white/10 ${
-                  isDark 
-                    ? "from-blue-600 via-purple-600 to-pink-600" 
-                    : "from-blue-500 via-purple-500 to-pink-500"
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+        {/* Enhanced Explore Section */}
+        <div className="mb-20">
+          <div className="text-center mb-12">
+            <h2 className={`text-4xl md:text-5xl font-bold mb-4 ${isDark ? "text-white" : "text-gray-900"}`}>
+              Master Every
+              <span className={`bg-black border border-white/10 ${isDark
+                ? "from-blue-600 via-purple-600 to-pink-600"
+                : "from-blue-500 via-purple-500 to-pink-500"
                 } bg-clip-text text-transparent`}>
-                  {" "}
-                  Algorithm
-                </span>
-              </h2>
-              <p className={`text-xl max-w-3xl mx-auto ${isDark ? "text-gray-300" : "text-gray-600"}`}>
-                Discover curated problem sets and learning paths designed to take you from beginner to expert
-              </p>
-            </div>          <div className="overflow-x-auto scrollbar-hide">
+                {" "}
+                Algorithm
+              </span>
+            </h2>
+            <p className={`text-xl max-w-3xl mx-auto ${isDark ? "text-gray-300" : "text-gray-600"}`}>
+              Discover curated problem sets and learning paths designed to take you from beginner to expert
+            </p>
+          </div>          <div className="overflow-x-auto scrollbar-hide">
             <div className="flex gap-6 pb-4" style={{ width: "max-content" }}>
               {exploreCards.map((card, index) => (
                 <Link
                   key={index}
                   to={`/problems?tags=${encodeURIComponent(card.filter)}`}
-                  className={`group relative overflow-hidden rounded-3xl transition-all duration-500 flex-shrink-0 w-80 h-72 md:h-80 hover:scale-105 hover:shadow-2xl ${
-                    isDark
-                      ? "bg-black/50 border-2 border-white/30 hover:bg-black/80 hover:border-white/50"
-                      : "bg-white/90 border-2 border-gray-200/60 hover:bg-white hover:border-gray-300/80 shadow-lg hover:shadow-xl"
-                  } backdrop-blur-sm`}
+                  className={`group relative overflow-hidden rounded-3xl transition-all duration-500 flex-shrink-0 w-80 h-72 md:h-80 hover:scale-105 hover:shadow-2xl ${isDark
+                    ? "bg-black/50 border-2 border-white/30 hover:bg-black/80 hover:border-white/50"
+                    : "bg-white/90 border-2 border-gray-200/60 hover:bg-white hover:border-gray-300/80 shadow-lg hover:shadow-xl"
+                    } backdrop-blur-sm`}
                 >
-                <div
-                  className={`absolute inset-0 bg-black border border-white/10 ${card.color} opacity-0 ${
-                    isDark ? "group-hover:opacity-20" : "group-hover:opacity-15"
-                  } transition-all duration-500`}
-                ></div>                  <div className="relative p-8 h-full flex flex-col justify-between">
+                  <div
+                    className={`absolute inset-0 bg-black border border-white/10 ${card.color} opacity-0 ${isDark ? "group-hover:opacity-20" : "group-hover:opacity-15"
+                      } transition-all duration-500`}
+                  ></div>                  <div className="relative p-8 h-full flex flex-col justify-between">
                     <div>
                       <div
                         className={`inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-black border border-white/10 ${card.color} text-white mb-6 group-hover:scale-110 group-hover:rotate-6 transition-all duration-300 shadow-lg`}
@@ -1664,9 +1537,8 @@ const Home: React.FC = () => {
                         {card.icon}
                       </div>
                       <h3
-                        className={`text-xl font-bold mb-3 transition-all duration-300 ${
-                          isDark ? "text-white" : "text-gray-900"
-                        }`}
+                        className={`text-xl font-bold mb-3 transition-all duration-300 ${isDark ? "text-white" : "text-gray-900"
+                          }`}
                       >
                         {card.title}
                       </h3>
@@ -1699,35 +1571,30 @@ const Home: React.FC = () => {
           <div className="mb-20">
             <div className="text-center mb-12">
               <h2 className={`text-3xl font-bold mb-4 ${isDark ? "text-white" : "text-gray-900"}`}>
-                <span className={`${
-                  isDark 
-                    ? "bg-black border border-white/10 bg-clip-text text-transparent animate-pulse" 
-                    : "bg-black border border-white/10 bg-clip-text text-transparent animate-pulse"
-                }`}>
+                <span className={`${isDark
+                  ? "bg-black border border-white/10 bg-clip-text text-transparent animate-pulse"
+                  : "bg-black border border-white/10 bg-clip-text text-transparent animate-pulse"
+                  }`}>
                   Unlock Your Potential
                 </span>
               </h2>
               <div className="flex items-center justify-center space-x-2">
-                <div className={`w-12 h-[2px] bg-black border border-white/10 ${
-                  isDark ? "via-yellow-400" : "via-blue-500"
-                } to-transparent animate-pulse`}></div>
-                <div className={`w-2 h-2 ${
-                  isDark ? "bg-yellow-400" : "bg-blue-500"
-                } rounded-full animate-bounce`}></div>
-                <div className={`w-12 h-[2px] bg-black border border-white/10 ${
-                  isDark ? "via-orange-400" : "via-purple-500"
-                } to-transparent animate-pulse`}></div>
+                <div className={`w-12 h-[2px] bg-black border border-white/10 ${isDark ? "via-yellow-400" : "via-blue-500"
+                  } to-transparent animate-pulse`}></div>
+                <div className={`w-2 h-2 ${isDark ? "bg-yellow-400" : "bg-blue-500"
+                  } rounded-full animate-bounce`}></div>
+                <div className={`w-12 h-[2px] bg-black border border-white/10 ${isDark ? "via-orange-400" : "via-purple-500"
+                  } to-transparent animate-pulse`}></div>
               </div>
             </div>
-            
+
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
               {/* Coins & Redeem Feature with Advanced Animations */}
-              <div className={`group relative overflow-hidden rounded-3xl transition-all duration-700 hover:scale-[1.03] transform-gpu ${
-                isDark 
-                  ? "bg-black border border-white/10 border-2 border-white/30 hover:border-white/50" 
-                  : "bg-black border border-white/10 border-2 border-black/30 hover:border-black/50"
-              } shadow-2xl hover:shadow-3xl hover:shadow-yellow-500/20`}>
-                
+              <div className={`group relative overflow-hidden rounded-3xl transition-all duration-700 hover:scale-[1.03] transform-gpu ${isDark
+                ? "bg-black border border-white/10 border-2 border-white/30 hover:border-white/50"
+                : "bg-black border border-white/10 border-2 border-black/30 hover:border-black/50"
+                } shadow-2xl hover:shadow-3xl hover:shadow-yellow-500/20`}>
+
                 {/* Floating Animation Elements */}
                 <div className="absolute inset-0 overflow-hidden pointer-events-none">
                   <div className="absolute -top-4 -right-4 w-16 h-16 bg-black border border-white/10 rounded-full blur-xl animate-bounce delay-100"></div>
@@ -1737,10 +1604,10 @@ const Home: React.FC = () => {
 
                 {/* Animated Background Gradient */}
                 <div className="absolute inset-0 bg-black border border-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-700 animate-pulse"></div>
-                
+
                 {/* Animated Border Glow */}
                 <div className="absolute inset-0 rounded-3xl bg-black border border-white/10 opacity-0 group-hover:opacity-20 blur-xl transition-all duration-700"></div>
-                
+
                 <div className="relative p-8 z-10">
                   <div className="flex items-start justify-between mb-6">
                     <div className="flex items-center space-x-4">
@@ -1786,18 +1653,16 @@ const Home: React.FC = () => {
                       { name: "Gift Cards", cost: "2000", color: "green", delay: "100" },
                       { name: "Headphones", cost: "1200", color: "purple", delay: "200" }
                     ].map((item, index) => (
-                      <div 
+                      <div
                         key={index}
-                        className={`text-center p-3 rounded-lg transition-all duration-500 hover:scale-110 hover:rotate-2 transform-gpu ${
-                          isDark ? "bg-gray-700/50 hover:bg-gray-700 border border-white/20 hover:border-white/40" : "bg-white/70 hover:bg-white border border-black/20 hover:border-black/40"
-                        } hover:shadow-xl`}
+                        className={`text-center p-3 rounded-lg transition-all duration-500 hover:scale-110 hover:rotate-2 transform-gpu ${isDark ? "bg-gray-700/50 hover:bg-gray-700 border border-white/20 hover:border-white/40" : "bg-white/70 hover:bg-white border border-black/20 hover:border-black/40"
+                          } hover:shadow-xl`}
                         style={{ animationDelay: `${item.delay}ms` }}
                       >
-                        <div className={`text-lg font-bold animate-pulse ${
-                          isDark 
-                            ? `text-${item.color}-400` 
-                            : `text-${item.color}-600`
-                        }`}>
+                        <div className={`text-lg font-bold animate-pulse ${isDark
+                          ? `text-${item.color}-400`
+                          : `text-${item.color}-600`
+                          }`}>
                           {item.name}
                         </div>
                         <div className={`text-xs ${isDark ? "text-gray-300" : "text-gray-600"}`}>
@@ -1814,11 +1679,11 @@ const Home: React.FC = () => {
                   >
                     {/* Button ripple effect */}
                     <div className="absolute inset-0 bg-black border border-white/10 translate-x-[-100%] group-hover/button:translate-x-[100%] transition-transform duration-700 skew-x-12"></div>
-                    
+
                     <span className="mr-2 animate-bounce"></span>
                     <span className="relative z-10">Redeem Now</span>
                     <ArrowRight className="ml-2 h-5 w-5 group-hover/button:translate-x-2 transition-transform duration-300" />
-                    
+
                     {/* Button glow effect */}
                     <div className="absolute inset-0 rounded-xl bg-black border border-white/10 opacity-0 group-hover/button:opacity-30 blur-xl transition-opacity duration-500"></div>
                   </Link>
@@ -1826,12 +1691,11 @@ const Home: React.FC = () => {
               </div>
 
               {/* Company Certificates Feature with Premium Animations */}
-              <div className={`group relative overflow-hidden rounded-3xl transition-all duration-700 hover:scale-[1.03] transform-gpu ${
-                isDark 
-                  ? "bg-black border border-white/10 border-2 border-white/30 hover:border-white/50" 
-                  : "bg-black border border-white/10 border-2 border-black/30 hover:border-black/50"
-              } shadow-2xl hover:shadow-3xl hover:shadow-blue-500/20`}>
-                
+              <div className={`group relative overflow-hidden rounded-3xl transition-all duration-700 hover:scale-[1.03] transform-gpu ${isDark
+                ? "bg-black border border-white/10 border-2 border-white/30 hover:border-white/50"
+                : "bg-black border border-white/10 border-2 border-black/30 hover:border-black/50"
+                } shadow-2xl hover:shadow-3xl hover:shadow-blue-500/20`}>
+
                 {/* Floating Animation Elements */}
                 <div className="absolute inset-0 overflow-hidden pointer-events-none">
                   <div className="absolute top-4 right-8 w-12 h-12 bg-black border border-white/10 rounded-full blur-lg animate-float"></div>
@@ -1841,7 +1705,7 @@ const Home: React.FC = () => {
 
                 {/* Animated Background */}
                 <div className="absolute inset-0 bg-black border border-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-700"></div>
-                
+
                 {/* Trophy Animation Styles */}
                 <style>{`
                   @keyframes float {
@@ -1861,7 +1725,7 @@ const Home: React.FC = () => {
                     animation: trophy-glow 2s ease-in-out infinite;
                   }
                 `}</style>
-                
+
                 <div className="relative p-8 z-10">
                   <div className="flex items-start justify-between mb-6">
                     <div className="flex items-center space-x-4">
@@ -1902,9 +1766,8 @@ const Home: React.FC = () => {
                       <Link
                         key={company.name}
                         to={`/company/${company.name}`}
-                        className={`group/company p-3 rounded-lg transition-all duration-500 hover:scale-105 transform-gpu ${
-                          isDark ? "bg-gray-700/50 hover:bg-gray-700 border border-white/20 hover:border-white/40" : "bg-white/70 hover:bg-white border-2 border-black/20 hover:border-black/40"
-                        } hover:shadow-xl hover:border-blue-300`}
+                        className={`group/company p-3 rounded-lg transition-all duration-500 hover:scale-105 transform-gpu ${isDark ? "bg-gray-700/50 hover:bg-gray-700 border border-white/20 hover:border-white/40" : "bg-white/70 hover:bg-white border-2 border-black/20 hover:border-black/40"
+                          } hover:shadow-xl hover:border-blue-300`}
                         style={{ animationDelay: `${index * 100}ms` }}
                       >
                         <div className="flex items-center space-x-3">
@@ -1933,11 +1796,11 @@ const Home: React.FC = () => {
                   >
                     {/* Button wave effect */}
                     <div className="absolute inset-0 bg-black border border-white/10 translate-x-[-100%] group-hover/button:translate-x-[100%] transition-transform duration-1000 skew-x-12"></div>
-                    
+
                     <Building2 className="mr-2 h-5 w-5 animate-bounce" />
                     <span className="relative z-10">Explore All Companies</span>
                     <ArrowRight className="ml-2 h-5 w-5 group-hover/button:translate-x-2 transition-transform duration-300" />
-                    
+
                     {/* Button particles effect */}
                     <div className="absolute inset-0 rounded-xl bg-black border border-white/10 opacity-0 group-hover/button:opacity-20 blur-xl transition-opacity duration-500"></div>
                   </Link>
@@ -1974,23 +1837,21 @@ const Home: React.FC = () => {
                   <Link
                     key={announcement._id}
                     to={`/announcements/${announcement._id}`}
-                    className={`group relative overflow-hidden p-4 rounded-xl transition-all duration-300 hover:scale-[1.02] block ${
-                      isDark
-                        ? "bg-black border border-white/10 border-2 border-white/20 hover:bg-orange-900/30 hover:border-white/40"
-                        : "bg-black border border-white/10 border-2 border-black/20 hover:bg-orange-100 hover:border-black/40"
-                    } border-l-4 border-l-orange-500 hover:shadow-lg`}
+                    className={`group relative overflow-hidden p-4 rounded-xl transition-all duration-300 hover:scale-[1.02] block ${isDark
+                      ? "bg-black border border-white/10 border-2 border-white/20 hover:bg-orange-900/30 hover:border-white/40"
+                      : "bg-black border border-white/10 border-2 border-black/20 hover:bg-orange-100 hover:border-black/40"
+                      } border-l-4 border-l-orange-500 hover:shadow-lg`}
                   >
                     <div className="flex items-start justify-between">
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center mb-2">
                           <span
-                            className={`px-2 py-1 rounded-full text-xs font-medium mr-3 ${
-                              announcement.priority === "high"
-                                ? "bg-red-500/20 text-red-400 border border-red-500/30"
-                                : announcement.priority === "medium"
-                                  ? "bg-yellow-500/20 text-yellow-400 border border-yellow-500/30"
-                                  : "bg-green-500/20 text-green-400 border border-green-500/30"
-                            }`}
+                            className={`px-2 py-1 rounded-full text-xs font-medium mr-3 ${announcement.priority === "high"
+                              ? "bg-red-500/20 text-red-400 border border-red-500/30"
+                              : announcement.priority === "medium"
+                                ? "bg-yellow-500/20 text-yellow-400 border border-yellow-500/30"
+                                : "bg-green-500/20 text-green-400 border border-green-500/30"
+                              }`}
                           >
                             {announcement.type}
                           </span>
@@ -2000,9 +1861,8 @@ const Home: React.FC = () => {
                         </div>
 
                         <h4
-                          className={`font-bold mb-2 group-hover:text-orange-600 transition-colors line-clamp-1 ${
-                            isDark ? "text-white" : "text-gray-900"
-                          }`}
+                          className={`font-bold mb-2 group-hover:text-orange-600 transition-colors line-clamp-1 ${isDark ? "text-white" : "text-gray-900"
+                            }`}
                         >
                           {announcement.title}
                         </h4>
@@ -2026,9 +1886,8 @@ const Home: React.FC = () => {
               ) : (
                 <div className="text-center py-8">
                   <div
-                    className={`w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 ${
-                      isDark ? "bg-gray-700" : "bg-white border border-gray-200"
-                    }`}
+                    className={`w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 ${isDark ? "bg-gray-700" : "bg-white border border-gray-200"
+                      }`}
                   >
                     <BookOpen className={`h-8 w-8 ${isDark ? "text-gray-400" : "text-gray-400"}`} />
                   </div>
@@ -2052,9 +1911,8 @@ const Home: React.FC = () => {
 
           {/* Upcoming Contests */}
           <div
-            className={`relative overflow-hidden rounded-3xl p-8 transition-all duration-300 ${
-              isDark ? "bg-black/50 border-2 border-white/30 hover:border-white/50" : "bg-white border-2 border-black/30 hover:border-black/50"
-            } backdrop-blur-sm hover:shadow-2xl`}
+            className={`relative overflow-hidden rounded-3xl p-8 transition-all duration-300 ${isDark ? "bg-black/50 border-2 border-white/30 hover:border-white/50" : "bg-white border-2 border-black/30 hover:border-black/50"
+              } backdrop-blur-sm hover:shadow-2xl`}
           >
             <div className="absolute top-0 right-0 w-32 h-32 bg-black border border-white/10 rounded-full blur-3xl"></div>
             <div className="relative">
@@ -2081,18 +1939,16 @@ const Home: React.FC = () => {
                     <Link
                       key={contest._id}
                       to="/contest"
-                      className={`group relative overflow-hidden p-6 rounded-2xl transition-all duration-300 hover:scale-105 ${
-                        isDark
-                          ? "bg-black border border-white/10 border-2 border-white/20 hover:border-white/40"
-                          : "bg-black border border-white/10 border-2 border-black/20 hover:bg-blue-100 hover:border-black/40"
-                      } hover:shadow-lg block`}
+                      className={`group relative overflow-hidden p-6 rounded-2xl transition-all duration-300 hover:scale-105 ${isDark
+                        ? "bg-black border border-white/10 border-2 border-white/20 hover:border-white/40"
+                        : "bg-black border border-white/10 border-2 border-black/20 hover:bg-blue-100 hover:border-black/40"
+                        } hover:shadow-lg block`}
                     >
                       <div className="flex items-start justify-between mb-4">
                         <div className="flex-1">
                           <h4
-                            className={`font-bold mb-2 group-hover:text-blue-600 transition-colors ${
-                              isDark ? "text-white" : "text-gray-900"
-                            }`}
+                            className={`font-bold mb-2 group-hover:text-blue-600 transition-colors ${isDark ? "text-white" : "text-gray-900"
+                              }`}
                           >
                             {contest.name}
                           </h4>
@@ -2122,9 +1978,8 @@ const Home: React.FC = () => {
                 ) : (
                   <div className="text-center py-12">
                     <div
-                      className={`w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4 ${
-                        isDark ? "bg-gray-700" : "bg-white border border-gray-200"
-                      }`}
+                      className={`w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4 ${isDark ? "bg-gray-700" : "bg-white border border-gray-200"
+                        }`}
                     >
                       <Trophy className={`h-10 w-10 ${isDark ? "text-gray-400" : "text-gray-400"}`} />
                     </div>
@@ -2136,13 +1991,12 @@ const Home: React.FC = () => {
           </div>
         </div>
 
-          <MarqueeLogos />
-          
+        <MarqueeLogos />
+
         {/* Learn and Upskill Section */}
         <div
-          className={`relative overflow-hidden rounded-3xl p-6 sm:p-8 lg:p-12 mb-20 ${
-            isDark ? "bg-black/50 border-2 border-white/30" : "bg-white border-2 border-black/30"
-          } backdrop-blur-sm`}
+          className={`relative overflow-hidden rounded-3xl p-6 sm:p-8 lg:p-12 mb-20 ${isDark ? "bg-black/50 border-2 border-white/30" : "bg-white border-2 border-black/30"
+            } backdrop-blur-sm`}
         >
           <div className="absolute inset-0 bg-black border border-white/10"></div>
           <div className="relative">
@@ -2209,16 +2063,14 @@ const Home: React.FC = () => {
                     href={topic.link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={`group relative overflow-hidden rounded-2xl transition-all duration-500 flex w-full h-32 hover:scale-105 hover:shadow-lg ${
-                      isDark
-                        ? "bg-black/80 border border-gray-600/50 hover:bg-gray-700/90 hover:border-gray-500/70"
-                        : "bg-white/95 border border-gray-200/60 hover:bg-white hover:border-gray-300/80 shadow-md hover:shadow-lg"
-                    } backdrop-blur-sm`}
+                    className={`group relative overflow-hidden rounded-2xl transition-all duration-500 flex w-full h-32 hover:scale-105 hover:shadow-lg ${isDark
+                      ? "bg-black/80 border border-gray-600/50 hover:bg-gray-700/90 hover:border-gray-500/70"
+                      : "bg-white/95 border border-gray-200/60 hover:bg-white hover:border-gray-300/80 shadow-md hover:shadow-lg"
+                      } backdrop-blur-sm`}
                   >
                     <div
-                      className={`absolute inset-0 bg-black border border-white/10 ${topic.color} opacity-0 ${
-                        isDark ? "group-hover:opacity-15" : "group-hover:opacity-12"
-                      } transition-all duration-500`}
+                      className={`absolute inset-0 bg-black border border-white/10 ${topic.color} opacity-0 ${isDark ? "group-hover:opacity-15" : "group-hover:opacity-12"
+                        } transition-all duration-500`}
                     ></div>
 
                     <div className="relative flex items-center p-4 w-full">
@@ -2300,16 +2152,14 @@ const Home: React.FC = () => {
                     href={topic.link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={`group relative overflow-hidden rounded-3xl transition-all duration-500 flex-shrink-0 w-80 h-96 hover:scale-105 hover:shadow-2xl ${
-                      isDark
-                        ? "bg-black/80 border-2 border-gray-600/50 hover:bg-gray-700/90 hover:border-gray-500/70"
-                        : "bg-white/95 border-2 border-gray-200/60 hover:bg-white hover:border-gray-300/80 shadow-lg hover:shadow-2xl light-hover-glow light-border-dance"
-                    } backdrop-blur-sm shadow-lg`}
+                    className={`group relative overflow-hidden rounded-3xl transition-all duration-500 flex-shrink-0 w-80 h-96 hover:scale-105 hover:shadow-2xl ${isDark
+                      ? "bg-black/80 border-2 border-gray-600/50 hover:bg-gray-700/90 hover:border-gray-500/70"
+                      : "bg-white/95 border-2 border-gray-200/60 hover:bg-white hover:border-gray-300/80 shadow-lg hover:shadow-2xl light-hover-glow light-border-dance"
+                      } backdrop-blur-sm shadow-lg`}
                   >
                     <div
-                      className={`absolute inset-0 bg-black border border-white/10 ${topic.color} opacity-0 ${
-                        isDark ? "group-hover:opacity-15" : "group-hover:opacity-12"
-                      } transition-all duration-500`}
+                      className={`absolute inset-0 bg-black border border-white/10 ${topic.color} opacity-0 ${isDark ? "group-hover:opacity-15" : "group-hover:opacity-12"
+                        } transition-all duration-500`}
                     ></div>
 
                     {/* Light mode shimmer effect */}
@@ -2325,12 +2175,11 @@ const Home: React.FC = () => {
                           alt={topic.title}
                           className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                         />
-                        <div className={`absolute inset-0 ${
-                          isDark 
-                            ? "bg-black border border-white/10" 
-                            : "bg-black border border-white/10"
-                        }`}></div>
-                        
+                        <div className={`absolute inset-0 ${isDark
+                          ? "bg-black border border-white/10"
+                          : "bg-black border border-white/10"
+                          }`}></div>
+
                         {/* Topic Icon */}
                         <div className="absolute top-4 right-4">
                           <div className={`w-12 h-12 bg-black border border-white/10 ${topic.color} rounded-2xl flex items-center justify-center text-white text-xl group-hover:scale-110 group-hover:rotate-12 transition-all duration-300 shadow-lg`}>
@@ -2340,29 +2189,25 @@ const Home: React.FC = () => {
                       </div>
 
                       {/* Content Section */}
-                      <div className={`flex-1 p-6 flex flex-col justify-between ${
-                        isDark ? "bg-black/90" : "bg-white/95 group-hover:bg-white"
-                      } rounded-b-3xl transition-all duration-300`}>
+                      <div className={`flex-1 p-6 flex flex-col justify-between ${isDark ? "bg-black/90" : "bg-white/95 group-hover:bg-white"
+                        } rounded-b-3xl transition-all duration-300`}>
                         <div>
                           <h3
-                            className={`text-xl font-bold mb-3 transition-all duration-300 ${
-                              isDark ? "text-white" : "text-gray-900"
-                            }`}
+                            className={`text-xl font-bold mb-3 transition-all duration-300 ${isDark ? "text-white" : "text-gray-900"
+                              }`}
                           >
                             {topic.title}
                           </h3>
-                          <p className={`text-sm leading-relaxed ${
-                            isDark ? "text-gray-300" : "text-gray-600"
-                          }`}>
+                          <p className={`text-sm leading-relaxed ${isDark ? "text-gray-300" : "text-gray-600"
+                            }`}>
                             {topic.description}
                           </p>
                         </div>
 
                         {/* Call to Action */}
                         <div className="mt-4">
-                          <div className={`inline-flex items-center px-4 py-2 rounded-xl bg-black border border-white/10 ${topic.color} text-white font-medium text-sm shadow-lg group-hover:shadow-xl transition-all duration-300 group-hover:scale-105 ${
-                            !isDark ? "group-hover:shadow-blue-300/50" : ""
-                          }`}>
+                          <div className={`inline-flex items-center px-4 py-2 rounded-xl bg-black border border-white/10 ${topic.color} text-white font-medium text-sm shadow-lg group-hover:shadow-xl transition-all duration-300 group-hover:scale-105 ${!isDark ? "group-hover:shadow-blue-300/50" : ""
+                            }`}>
                             <span className="mr-2">Start Learning</span>
                             <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform duration-300" />
                           </div>
@@ -2381,9 +2226,8 @@ const Home: React.FC = () => {
 
         {/* Enhanced Company Interview Practice */}
         <div
-          className={`relative overflow-hidden rounded-3xl p-6 sm:p-8 lg:p-12 mb-20 ${
-            isDark ? "bg-black/50 border-2 border-white/30" : "bg-white border-2 border-black/30"
-          } backdrop-blur-sm`}
+          className={`relative overflow-hidden rounded-3xl p-6 sm:p-8 lg:p-12 mb-20 ${isDark ? "bg-black/50 border-2 border-white/30" : "bg-white border-2 border-black/30"
+            } backdrop-blur-sm`}
         >
           <div className="absolute inset-0 bg-black border border-white/10"></div>
           <div className="relative">
@@ -2407,11 +2251,10 @@ const Home: React.FC = () => {
                   <Link
                     key={index}
                     to={`/company/${encodeURIComponent(company.name)}`}
-                    className={`group relative overflow-hidden rounded-3xl transition-all duration-500 flex-shrink-0 w-64 sm:w-80 h-96 sm:h-[480px] hover:scale-105 hover:shadow-2xl ${
-                      isDark
-                        ? `bg-black border border-white/10 ${company.darkBgGradient} border-2 border-white/30 hover:bg-black/80 hover:border-white/50`
-                        : `bg-black border border-white/10 ${company.bgGradient} border-2 border-black/30 hover:bg-gray-50 hover:border-black/50`
-                    } backdrop-blur-sm`}
+                    className={`group relative overflow-hidden rounded-3xl transition-all duration-500 flex-shrink-0 w-64 sm:w-80 h-96 sm:h-[480px] hover:scale-105 hover:shadow-2xl ${isDark
+                      ? `bg-black border border-white/10 ${company.darkBgGradient} border-2 border-white/30 hover:bg-black/80 hover:border-white/50`
+                      : `bg-black border border-white/10 ${company.bgGradient} border-2 border-black/30 hover:bg-gray-50 hover:border-black/50`
+                      } backdrop-blur-sm`}
                   >
                     <div
                       className={`absolute inset-0 bg-black border border-white/10 ${company.color} opacity-0 group-hover:opacity-10 transition-opacity duration-500`}
@@ -2450,9 +2293,8 @@ const Home: React.FC = () => {
                       <div className="flex-1 p-6 flex flex-col justify-between">
                         <div>
                           <h3
-                            className={`text-2xl font-bold mb-3 transition-all duration-300 ${
-                              isDark ? "text-white" : "text-gray-900"
-                            }`}
+                            className={`text-2xl font-bold mb-3 transition-all duration-300 ${isDark ? "text-white" : "text-gray-900"
+                              }`}
                           >
                             {company.name}
                           </h3>
@@ -2546,9 +2388,8 @@ const Home: React.FC = () => {
 
         {/* Enhanced Features Section */}
         <div
-          className={`relative overflow-hidden rounded-3xl p-12 mb-20 ${
-            isDark ? "bg-black/50 border-2 border-white/30" : "bg-white border-2 border-black/30"
-          } backdrop-blur-sm`}
+          className={`relative overflow-hidden rounded-3xl p-12 mb-20 ${isDark ? "bg-black/50 border-2 border-white/30" : "bg-white border-2 border-black/30"
+            } backdrop-blur-sm`}
         >
           <div className="absolute inset-0 bg-black border border-white/10"></div>
           <div className="relative">
@@ -2604,11 +2445,10 @@ const Home: React.FC = () => {
                 <Link
                   key={index}
                   to={feature.link}
-                  className={`group relative overflow-hidden p-8 rounded-3xl transition-all duration-500 hover:scale-105 hover:shadow-2xl ${
-                    isDark
-                      ? "bg-black/50 border-2 border-white/30 hover:bg-black/80 hover:border-white/50"
-                      : "bg-white border-2 border-black/30 hover:bg-gray-50 hover:border-black/50"
-                  } backdrop-blur-sm`}
+                  className={`group relative overflow-hidden p-8 rounded-3xl transition-all duration-500 hover:scale-105 hover:shadow-2xl ${isDark
+                    ? "bg-black/50 border-2 border-white/30 hover:bg-black/80 hover:border-white/50"
+                    : "bg-white border-2 border-black/30 hover:bg-gray-50 hover:border-black/50"
+                    } backdrop-blur-sm`}
                 >
                   <div
                     className={`absolute inset-0 bg-black border border-white/10 ${feature.bgColor} opacity-0 group-hover:opacity-100 transition-opacity duration-500`}
@@ -2620,9 +2460,8 @@ const Home: React.FC = () => {
                       {feature.icon}
                     </div>
                     <h3
-                      className={`text-xl font-bold mb-4 transition-all duration-300 ${
-                        isDark ? "text-white" : "text-gray-900"
-                      }`}
+                      className={`text-xl font-bold mb-4 transition-all duration-300 ${isDark ? "text-white" : "text-gray-900"
+                        }`}
                     >
                       {feature.title}
                     </h3>
@@ -2661,33 +2500,6 @@ const Home: React.FC = () => {
                 Master coding skills with our comprehensive platform featuring problems, contests, and real-time
                 battles. Join thousands of developers improving their skills every day.
               </p>
-              <div className="flex space-x-4">
-                {[
-                  {
-                    icon: <Github className="h-6 w-6" />,
-                    href: "https://github.com/CodingEnthusiastic",
-                    color: "hover:text-gray-300",
-                  },
-                  {
-                    icon: <GoMail className="h-6 w-6" />,
-                    href: "https://mail.google.com/",
-                    color: "hover:text-blue-400",
-                  },
-                  {
-                    icon: <Linkedin className="h-6 w-6" />,
-                    href: "https://www.linkedin.com/in/rishabh-shenoy-3b3566286/",
-                    color: "hover:text-blue-500",
-                  },
-                ].map((social, index) => (
-                  <a
-                    key={index}
-                    href={social.href}
-                    className={`p-3 bg-black rounded-xl text-gray-400 ${social.color} transition-all duration-300 hover:scale-110 hover:bg-gray-700`}
-                  >
-                    {social.icon}
-                  </a>
-                ))}
-              </div>
             </div>
 
             {/* Quick Links */}
@@ -2708,25 +2520,6 @@ const Home: React.FC = () => {
                     >
                       {link.name}
                     </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Contact Info */}
-            <div>
-              <h3 className="text-xl font-bold mb-6 text-white">Contact</h3>
-              <ul className="space-y-4">
-                {[
-                  { icon: <Mail className="h-5 w-5" />, text: "rishabh10d58@gmail.com" },
-                  { icon: <Phone className="h-5 w-5" />, text: "+91 7058055335" },
-                  { icon: <MapPin className="h-5 w-5" />, text: "Mumbai, India" },
-                ].map((contact, index) => (
-                  <li key={index} className="flex items-center text-gray-300 group">
-                    <div className="p-2 bg-black rounded-lg mr-3 group-hover:bg-gray-700 transition-colors duration-300">
-                      {contact.icon}
-                    </div>
-                    <span className="group-hover:text-white transition-colors duration-300">{contact.text}</span>
                   </li>
                 ))}
               </ul>
